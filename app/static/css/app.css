@@ -1,0 +1,13 @@
+:root{
+  --sidebar-bg:#0f172a; --sidebar-fg:#94a3b8;
+  --sidebar-active-bg:#1d4ed8; --sidebar-active-fg:#fff;
+  --ink:#0b1220; --card:#ffffff; --green:#22c55e; --red:#f87171; --amber:#f59e0b;
+}
+.app-body{background:#f1f5f9;font-family:Inter,system-ui,sans-serif;color:var(--ink)}
+.app-sidebar{width:240px;background:var(--sidebar-bg);min-height:100vh;padding:1rem .75rem;flex:0 0 240px}
+.sidebar-brand{color:#fff;font-weight:600;text-decoration:none;font-size:1.05rem;padding:.5rem .75rem}
+.app-sidebar .nav-link{color:var(--sidebar-fg);border-radius:.5rem;padding:.55rem .75rem;display:flex;gap:.6rem;align-items:center}
+.app-sidebar .nav-link:hover{background:#1e293b;color:#e2e8f0}
+.app-sidebar .nav-link.active{background:var(--sidebar-active-bg);color:var(--sidebar-active-fg)}
+.app-topbar{background:var(--sidebar-bg);color:#fff;padding:.6rem 1rem;display:flex;align-items:center}
+.card{border:0;border-radius:.75rem;box-shadow:0 1px 2px rgba(15,23,42,.08)}

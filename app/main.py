@@ -6,10 +6,17 @@ from fastapi.responses import HTMLResponse
 from fastapi.templating import Jinja2Templates
 from starlette.middleware.sessions import SessionMiddleware
 
+
+from fastapi.staticfiles import StaticFiles
+
+from app.views.navigation import NAV_ITEMS, is_active
+
 import uvicorn
 
-from api.health import router as health_router
-from core.config import BASE_DIR, settings
+from app.api.health import router as health_router
+from app.core.config import BASE_DIR, settings
+
+
 
 
 @asynccontextmanager
@@ -32,8 +39,16 @@ app.add_middleware(
     https_only=settings.session_https_only,
 )
 
+
+app.mount("/static", StaticFiles(directory=BASE_DIR / "app" / "static"), name="static")
+
+
 templates = Jinja2Templates(directory=str(BASE_DIR / "app" / "templates"))
 templates.env.globals["settings"] = settings
+
+
+templates.env.globals["nav_items"] = NAV_ITEMS
+templates.env.globals["is_active"] = is_active
 
 app.include_router(health_router)
 

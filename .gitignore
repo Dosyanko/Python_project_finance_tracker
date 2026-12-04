@@ -1,2 +1,6 @@
 .venv
 .env
+
+python_project_finance_tracker.egg-info
+
+docs
