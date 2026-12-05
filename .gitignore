@@ -1,4 +1,6 @@
 .venv
 .env
-__pycache__
-test.py
+# Python bytecode
+__pycache__/
+*.py[cod]
+*$py.class
