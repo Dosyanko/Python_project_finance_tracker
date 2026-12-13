@@ -9,3 +9,8 @@ __pycache__/
 .mypy_cache/
 tests/views/
 docs
+# Python bytecode
+__pycache__/
+*.py[cod]
+*$py.class
+test.py

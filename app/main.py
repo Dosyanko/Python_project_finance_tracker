@@ -25,6 +25,7 @@ from app.core.templates import templates
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     yield
+    await engine.dispose()
 
 
 app = FastAPI(
@@ -64,5 +65,6 @@ async def server_error(request: Request, exc: Exception):
     return templates.TemplateResponse(request=request, name="errors/500.html", status_code=500)
 
 
+
 if __name__ == "__main__":
-    uvicorn.run("app.main:app", reload=True)
+    uvicorn.run("main:app", reload=True)
