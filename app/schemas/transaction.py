@@ -13,6 +13,13 @@ class TransactionCreate(BaseModel):
     date: datetime | None = None
 
 
+class TransactionUpdate(BaseModel):
+    category_id: int | None = None
+    amount: Decimal | None = None
+    description: str | None = None
+    date: datetime | None = None
+
+
 class TransactionResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 

@@ -1,10 +1,10 @@
 from passlib.context import CryptContext
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.exceptions import InvalidCredentialsError, UserAlreadyExistsError
-from app.models.user import User
-from app.repositories.user_repository import UserRepository
-from app.schemas.user import UserCreate, UserLogin
+from core.exceptions import InvalidCredentialsError, UserAlreadyExistsError
+from models.user import User
+from repositories.user_repository import UserRepository
+from schemas.user import UserCreate, UserLogin
 
 pwd_context = CryptContext(schemes=["bcrypt"])
 
@@ -29,13 +29,14 @@ class UserService:
         hashed_password = self.hash_password(user_in.password)
         user_data = {
             "email": user_in.email,
-            "hashed_password": hashed_password,
+            "password": hashed_password,
+            "name": user_in.name,
         }
         return await self.user_repo.create(db, obj_in=user_data)
 
     async def authenticate_user(self, db: AsyncSession, user_in: UserLogin) -> User:
         user = await self.user_repo.get_by_email(db, email=user_in.email)
-        if not user or not self.verify_password(user_in.password, user.hashed_password):
+        if not user or not self.verify_password(user_in.password, user.password):
             raise InvalidCredentialsError("Неверный email или пароль")
         return user
 

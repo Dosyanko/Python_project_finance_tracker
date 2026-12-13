@@ -7,8 +7,14 @@ from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.templating import Jinja2Templates
 from starlette.middleware.sessions import SessionMiddleware
 
+from api.auth import router as auth_router
+from api.budgets import router as budgets_router
+from api.categories import router as categories_router
 from api.health import router as health_router
+from api.transactions import router as transactions_router
+from api.wallets import router as wallets_router
 from core.config import BASE_DIR, settings
+from core.dependencies import engine
 from core.exceptions import (
     AppException,
     AuthenticationError,
@@ -21,6 +27,7 @@ from core.exceptions import (
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     yield
+    await engine.dispose()
 
 
 app = FastAPI(
@@ -62,6 +69,11 @@ templates = Jinja2Templates(directory=str(BASE_DIR / "app" / "templates"))
 templates.env.globals["settings"] = settings
 
 app.include_router(health_router)
+app.include_router(auth_router)
+app.include_router(wallets_router)
+app.include_router(categories_router)
+app.include_router(transactions_router)
+app.include_router(budgets_router)
 
 
 @app.get("/", response_class=HTMLResponse, include_in_schema=False)
