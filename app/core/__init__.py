@@ -1,8 +1,8 @@
-from budget_service import BudgetService
-from category_service import CategoryService
-from transaction_service import TransactionService
-from user_service import UserService
-from wallet_service import WalletService
+from core.budget_service import BudgetService
+from core.category_service import CategoryService
+from core.transaction_service import TransactionService
+from core.user_service import UserService
+from core.wallet_service import WalletService
 
 __all__ = [
     "UserService",

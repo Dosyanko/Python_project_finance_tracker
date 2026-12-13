@@ -1,13 +1,17 @@
-from app.schemas.budget import (
+from schemas.budget import (
     BudgetCreate,
     BudgetResponse,
     BudgetStatusResponse,
     BudgetUpdate,
 )
-from app.schemas.category import CategoryCreate, CategoryResponse, CategoryUpdate
-from app.schemas.transaction import TransactionCreate, TransactionResponse
-from app.schemas.user import UserCreate, UserLogin, UserResponse
-from app.schemas.wallet import WalletCreate, WalletResponse, WalletUpdate
+from schemas.category import CategoryCreate, CategoryResponse, CategoryUpdate
+from schemas.transaction import (
+    TransactionCreate,
+    TransactionResponse,
+    TransactionUpdate,
+)
+from schemas.user import UserCreate, UserLogin, UserResponse
+from schemas.wallet import WalletCreate, WalletResponse, WalletUpdate
 
 __all__ = [
     "UserCreate",
@@ -20,6 +24,7 @@ __all__ = [
     "CategoryUpdate",
     "CategoryResponse",
     "TransactionCreate",
+    "TransactionUpdate",
     "TransactionResponse",
     "BudgetCreate",
     "BudgetUpdate",

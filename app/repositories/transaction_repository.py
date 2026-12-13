@@ -18,7 +18,7 @@ class TransactionRepository(BaseRepository[Transaction]):
     ) -> Transaction | None:
         stmt = (
             select(Transaction)
-            .join(Wallet, Transaction.wallet_id == Wallet.id)
+            .join(Wallet, Transaction.account_id == Wallet.id)
             .where(
                 and_(
                     Transaction.id == transaction_id,
@@ -43,19 +43,19 @@ class TransactionRepository(BaseRepository[Transaction]):
         conditions = [Wallet.user_id == user_id]
 
         if wallet_id is not None:
-            conditions.append(Transaction.wallet_id == wallet_id)
+            conditions.append(Transaction.account_id == wallet_id)
         if category_id is not None:
             conditions.append(Transaction.category_id == category_id)
         if start_date is not None:
-            conditions.append(Transaction.created_at >= start_date)
+            conditions.append(Transaction.date >= start_date)
         if end_date is not None:
-            conditions.append(Transaction.created_at <= end_date)
+            conditions.append(Transaction.date <= end_date)
 
         stmt = (
             select(Transaction)
-            .join(Wallet, Transaction.wallet_id == Wallet.id)
+            .join(Wallet, Transaction.account_id == Wallet.id)
             .where(and_(*conditions))
-            .order_by(Transaction.created_at.desc())
+            .order_by(Transaction.date.desc())
             .offset(skip)
             .limit(limit)
         )
@@ -72,14 +72,14 @@ class TransactionRepository(BaseRepository[Transaction]):
     ) -> Decimal:
         stmt = (
             select(func.coalesce(func.sum(Transaction.amount), Decimal("0.00")))
-            .join(Wallet, Transaction.wallet_id == Wallet.id)
+            .join(Wallet, Transaction.account_id == Wallet.id)
             .where(
                 and_(
                     Wallet.user_id == user_id,
                     Transaction.category_id == category_id,
                     Transaction.transaction_type == "expense",
-                    Transaction.created_at >= start_date,
-                    Transaction.created_at <= end_date,
+                    Transaction.date >= start_date,
+                    Transaction.date <= end_date,
                 )
             )
         )
