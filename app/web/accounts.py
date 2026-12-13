@@ -1,15 +1,15 @@
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import HTMLResponse
 
-from app.core.dependencies import Store
-from app.core.templates import templates
-from app.repositories.memory import Account
-from app.schemas.forms import AccountForm
-from app.services import finance
-from app.views.flash import flash
-from app.views.form_utils import parse_form
-from app.views.http import redirect
-from app.views.styles import ACCOUNT_TYPE_LABELS
+from core.dependencies import Store
+from core.templates import templates
+from repositories.memory import Account
+from schemas.forms import AccountForm
+from services import finance
+from views.flash import flash
+from views.form_utils import parse_form
+from views.http import redirect
+from views.styles import ACCOUNT_TYPE_LABELS
 
 router = APIRouter(prefix="/accounts", include_in_schema=False)
 TYPE_OPTIONS = list(ACCOUNT_TYPE_LABELS.items())

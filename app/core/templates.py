@@ -1,9 +1,9 @@
 from fastapi.templating import Jinja2Templates
 from plotly.offline import get_plotlyjs_version
 
-from app.core.config import BASE_DIR, settings
-from app.views.flash import pop_flashes
-from app.views.formatting import (
+from core.config import BASE_DIR, settings
+from views.flash import pop_flashes
+from views.formatting import (
     amount_class,
     date_ru,
     money,
@@ -11,7 +11,7 @@ from app.views.formatting import (
     percent_of,
     signed_amount,
 )
-from app.views.navigation import NAV_ITEMS, is_active
+from views.navigation import NAV_ITEMS, is_active
 
 templates = Jinja2Templates(directory=str(BASE_DIR / "app" / "templates"))
 

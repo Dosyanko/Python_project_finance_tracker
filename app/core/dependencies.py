@@ -1,19 +1,5 @@
-from typing import Annotated
-
-from fastapi import Depends
-
-from app.repositories.memory import MemoryStore, store
-
-
-def get_store() -> MemoryStore:
-    return store
-
-
-Store = Annotated[MemoryStore, Depends(get_store)]
-
-
-# это я не трогаю .Міша.
 from collections.abc import AsyncGenerator
+from typing import Annotated
 
 from fastapi import Depends, Request
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
@@ -21,6 +7,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_asyn
 from core.config import settings
 from core.exceptions import AuthenticationError
 from models.user import User
+from repositories.memory import MemoryStore, store
 from repositories.user_repository import UserRepository
 
 engine = create_async_engine(settings.database_url, echo=settings.debug)
@@ -46,3 +33,10 @@ async def get_current_user(
         raise AuthenticationError("Пользователь не найден")
 
     return user
+
+
+def get_store() -> MemoryStore:
+    return store
+
+
+Store = Annotated[MemoryStore, Depends(get_store)]

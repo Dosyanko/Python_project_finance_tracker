@@ -3,14 +3,14 @@ from datetime import date
 from fastapi import APIRouter, Request
 from fastapi.responses import HTMLResponse
 
-from app.core.dates import month_end, month_shift
-from app.core.dependencies import Store
-from app.core.templates import templates
-from app.services import finance
-from app.views import charts
-from app.views.dashboard import KpiCard
-from app.views.data_prep import fill_empty_months
-from app.views.formatting import money, month_label
+from core.dates import month_end, month_shift
+from core.dependencies import Store
+from core.templates import templates
+from services import finance
+from views import charts
+from views.dashboard import KpiCard
+from views.data_prep import fill_empty_months
+from views.formatting import money, month_label
 
 router = APIRouter(include_in_schema=False)
 

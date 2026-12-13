@@ -1,78 +1,58 @@
-from fastapi import APIRouter, HTTPException, Request
-from fastapi.responses import HTMLResponse
+from fastapi import APIRouter, Depends, Response, status
+from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.dependencies import Store
-from app.core.templates import templates
-from app.repositories.memory import Category
-from app.schemas.forms import CategoryForm
-from app.services import finance
-from app.views.flash import flash
-from app.views.form_utils import parse_form
-from app.views.http import redirect
-from app.views.styles import CATEGORY_KIND_LABELS
+from core.category_service import CategoryService
+from core.dependencies import get_current_user, get_db
+from models.user import User
+from repositories.category_repository import CategoryRepository
+from schemas.category import CategoryCreate, CategoryResponse, CategoryUpdate
 
-router = APIRouter(prefix="/categories", include_in_schema=False)
-KIND_OPTIONS = list(CATEGORY_KIND_LABELS.items())
+router = APIRouter(prefix="/categories", tags=["categories"])
+category_service = CategoryService(CategoryRepository())
 
 
-def render_form(request: Request, values: dict, errors: dict, category: Category | None = None,
-                status_code: int = 200):
-    context = {"values": values, "errors": errors, "category": category,
-               "kind_options": KIND_OPTIONS}
-    return templates.TemplateResponse(request=request, name="categories/form.html",
-                                      context=context, status_code=status_code)
+@router.post("", response_model=CategoryResponse, status_code=status.HTTP_201_CREATED)
+async def create_category(
+    category_in: CategoryCreate,
+    db: AsyncSession = Depends(get_db),
+    _: User = Depends(get_current_user),
+):
+    return await category_service.create_category(db, category_in)
 
 
-def get_category_or_404(store, category_id: int) -> Category:
-    category = store.categories.get(category_id)
-    if category is None:
-        raise HTTPException(404)
-    return category
+@router.get("", response_model=list[CategoryResponse])
+async def get_categories(
+    category_type: str | None = None,
+    db: AsyncSession = Depends(get_db),
+    _: User = Depends(get_current_user),
+):
+    return await category_service.get_categories(db, category_type)
 
 
-@router.get("", response_class=HTMLResponse)
-async def category_list(request: Request, store: Store):
-    groups = [(label, finance.sorted_categories(store, kind)) for kind, label in KIND_OPTIONS]
-    return templates.TemplateResponse(request=request, name="categories/list.html",
-                                      context={"groups": groups})
+@router.get("/{category_id}", response_model=CategoryResponse)
+async def get_category(
+    category_id: int,
+    db: AsyncSession = Depends(get_db),
+    _: User = Depends(get_current_user),
+):
+    return await category_service.get_category(db, category_id)
 
 
-@router.get("/new", response_class=HTMLResponse)
-async def new_category(request: Request):
-    return render_form(request, {"kind": "expense", "color": "#22c55e"}, {})
+@router.patch("/{category_id}", response_model=CategoryResponse)
+async def update_category(
+    category_id: int,
+    category_in: CategoryUpdate,
+    db: AsyncSession = Depends(get_db),
+    _: User = Depends(get_current_user),
+):
+    return await category_service.update_category(db, category_id, category_in)
 
 
-@router.post("/new")
-async def create_category(request: Request, store: Store):
-    form, errors, values = await parse_form(request, CategoryForm)
-    if form is None:
-        return render_form(request, values, errors, status_code=422)
-    store.add_category(form.name, form.kind, form.color)
-    flash(request, f"Категория «{form.name}» создана")
-    return redirect(request, "/categories")
-
-
-@router.get("/{category_id}/edit", response_class=HTMLResponse)
-async def edit_category(request: Request, category_id: int, store: Store):
-    category = get_category_or_404(store, category_id)
-    values = {"name": category.name, "kind": category.kind, "color": category.color}
-    return render_form(request, values, {}, category)
-
-
-@router.post("/{category_id}/edit")
-async def update_category(request: Request, category_id: int, store: Store):
-    category = get_category_or_404(store, category_id)
-    form, errors, values = await parse_form(request, CategoryForm)
-    if form is None:
-        return render_form(request, values, errors, category, status_code=422)
-    category.name, category.kind, category.color = form.name, form.kind, form.color
-    flash(request, f"Категория «{form.name}» сохранена")
-    return redirect(request, "/categories")
-
-
-@router.post("/{category_id}/delete")
-async def delete_category(request: Request, category_id: int, store: Store):
-    category = get_category_or_404(store, category_id)
-    store.delete_category(category_id)
-    flash(request, f"Категория «{category.name}» удалена", "warning")
-    return redirect(request, "/categories")
+@router.delete("/{category_id}", status_code=status.HTTP_204_NO_CONTENT)
+async def delete_category(
+    category_id: int,
+    db: AsyncSession = Depends(get_db),
+    _: User = Depends(get_current_user),
+):
+    await category_service.delete_category(db, category_id)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)

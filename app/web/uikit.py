@@ -3,18 +3,18 @@ from decimal import Decimal
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import HTMLResponse
 
-from app.core.config import settings
-from app.core.templates import templates
-from app.views.budgets import BudgetRow
-from app.views.dashboard import KpiCard
-from app.views.formatting import money
+from core.config import settings
+from core.templates import templates
+from views.budgets import BudgetRow
+from views.dashboard import KpiCard
+from views.formatting import money
 
 router = APIRouter(include_in_schema=False)
 
 
 @router.get("/ui-kit", response_class=HTMLResponse)
 async def ui_kit(request: Request):
-    if not settings.is_development:
+    if settings.app_env != "development":
         raise HTTPException(404)
     rows = [
         BudgetRow("Groceries", "#22c55e", Decimal("230.50"), Decimal(500)),
