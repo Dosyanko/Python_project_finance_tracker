@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% from "macros/ui.html" import progress, category_pill, empty_state, delete_button %}
+{% block title %}Бюджеты · {{ settings.app_name }}{% endblock %}
+{% block heading %}Бюджеты{% endblock %}
+{% block page_actions %}
+<form method="post" action="/budgets/copy?month={{ month_value }}" class="d-inline">
+  <button class="btn btn-outline-secondary" type="submit"><i class="bi bi-copy"></i> Из прошлого месяца</button>
+</form>
+<a class="btn btn-success" href="/budgets/new?month={{ month_value }}"><i class="bi bi-plus-lg"></i> Бюджет</a>
+{% endblock %}
+{% block content %}
+<div class="d-flex align-items-center gap-3 mb-3">
+  <a class="btn btn-sm btn-outline-secondary" href="/budgets?month={{ prev_month }}" aria-label="Предыдущий месяц"><i class="bi bi-chevron-left"></i></a>
+  <h2 class="h5 mb-0">{{ month | month_label }}</h2>
+  <a class="btn btn-sm btn-outline-secondary" href="/budgets?month={{ next_month }}" aria-label="Следующий месяц"><i class="bi bi-chevron-right"></i></a>
+  {% if rows %}<span class="ms-auto small text-muted">Потрачено {{ total_spent | money }} из {{ total_limit | money }}</span>{% endif %}
+</div>
+{% if rows %}
+<div class="row g-3">
+  {% for row in rows %}
+  <div class="col-12 col-lg-6">
+    <div class="card h-100"><div class="card-body">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        {{ category_pill(row.category, row.cat_color) }}
+        <span class="fw-semibold">{{ row.spent | money }} <span class="text-muted fw-normal">/ {{ row.limit | money }}</span></span>
+      </div>
+      {{ progress(row) }}
+      <div class="d-flex justify-content-between align-items-center mt-2">
+        {% if row.is_over %}
+          <span class="small text-danger fw-semibold">Перерасход {{ (-row.remaining) | money }} ({{ row.percent }}%)</span>
+        {% else %}
+          <span class="small text-muted">Осталось {{ row.remaining | money }} ({{ row.percent }}%)</span>
+        {% endif %}
+        <div class="d-flex gap-2">
+          <a class="btn btn-sm btn-outline-secondary" href="/budgets/{{ row.budget_id }}/edit" aria-label="Изменить"><i class="bi bi-pencil"></i></a>
+          {{ delete_button("/budgets/" ~ row.budget_id ~ "/delete", "Удалить бюджет «" ~ row.category ~ "»?", label="") }}
+        </div>
+      </div>
+    </div></div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="card"><div class="card-body">
+  {{ empty_state("На этот месяц бюджетов нет", "Задайте лимиты на категории или скопируйте их из прошлого месяца.", "/budgets/new?month=" ~ month_value, "Добавить бюджет") }}
+</div></div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% from "macros/forms.html" import field, select, form_errors, actions %}
+{% block title %}{{ "Изменить транзакцию" if tx else "Новая транзакция" }} · {{ settings.app_name }}{% endblock %}
+{% block heading %}{{ "Изменить транзакцию" if tx else "Новая транзакция" }}{% endblock %}
+{% block content %}
+<div class="card form-card"><div class="card-body">
+  {{ form_errors(errors) }}
+  <form method="post" novalidate>
+    <div class="row">
+      <div class="col-md-6">{{ select(errors, values, "type", "Тип", type_options) }}</div>
+      <div class="col-md-6">{{ field(errors, values, "amount", "Сумма", placeholder="0,00") }}</div>
+    </div>
+    <div class="row">
+      <div class="col-md-6">{{ select(errors, values, "account_id", "Счёт", account_options) }}</div>
+      <div class="col-md-6">{{ select(errors, values, "category_id", "Категория", category_options, blank="— без категории —") }}</div>
+    </div>
+    {{ field(errors, values, "date", "Дата", type="date") }}
+    {{ field(errors, values, "description", "Описание", required=false) }}
+    {{ field(errors, values, "payee", "Получатель / плательщик", required=false) }}
+    {{ actions("/transactions") }}
+  </form>
+</div></div>
+{% endblock %}

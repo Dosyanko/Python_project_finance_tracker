@@ -1,27 +1,25 @@
+from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
-from typing import AsyncIterator
 
 import uvicorn
-from fastapi import FastAPI, Request, status
-from fastapi.responses import HTMLResponse, JSONResponse
-from fastapi.templating import Jinja2Templates
+from fastapi import FastAPI, Request
+from fastapi.exception_handlers import http_exception_handler
+from fastapi.staticfiles import StaticFiles
+from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.middleware.sessions import SessionMiddleware
 
-from api.auth import router as auth_router
-from api.budgets import router as budgets_router
-from api.categories import router as categories_router
-from api.health import router as health_router
-from api.transactions import router as transactions_router
-from api.wallets import router as wallets_router
-from core.config import BASE_DIR, settings
-from core.dependencies import engine
-from core.exceptions import (
-    AppException,
-    AuthenticationError,
-    ConflictError,
-    NotFoundError,
-    ValidationError,
+from app.api import (
+    accounts,
+    budgets,
+    categories,
+    dashboard,
+    health,
+    reports,
+    transactions,
+    uikit,
 )
+from app.core.config import BASE_DIR, settings
+from app.core.templates import templates
 
 
 @asynccontextmanager
@@ -45,40 +43,27 @@ app.add_middleware(
     https_only=settings.session_https_only,
 )
 
+app.mount("/static", StaticFiles(directory=BASE_DIR / "app" / "static"), name="static")
 
-@app.exception_handler(AppException)
-async def app_exception_handler(request: Request, exc: AppException) -> JSONResponse:
-    status_code = status.HTTP_400_BAD_REQUEST
-
-    if isinstance(exc, NotFoundError):
-        status_code = status.HTTP_404_NOT_FOUND
-    elif isinstance(exc, ConflictError):
-        status_code = status.HTTP_409_CONFLICT
-    elif isinstance(exc, AuthenticationError):
-        status_code = status.HTTP_401_UNAUTHORIZED
-    elif isinstance(exc, ValidationError):
-        status_code = status.HTTP_400_BAD_REQUEST
-
-    return JSONResponse(
-        status_code=status_code,
-        content={"detail": exc.message},
-    )
+for module in (health, dashboard, accounts, categories, transactions, budgets, reports, uikit):
+    app.include_router(module.router)
 
 
-templates = Jinja2Templates(directory=str(BASE_DIR / "app" / "templates"))
-templates.env.globals["settings"] = settings
-
-app.include_router(health_router)
-app.include_router(auth_router)
-app.include_router(wallets_router)
-app.include_router(categories_router)
-app.include_router(transactions_router)
-app.include_router(budgets_router)
+def wants_html(request: Request) -> bool:
+    return "text/html" in request.headers.get("accept", "")
 
 
-@app.get("/", response_class=HTMLResponse, include_in_schema=False)
-async def index(request: Request):
-    return templates.TemplateResponse(request=request, name="index.html")
+@app.exception_handler(StarletteHTTPException)
+async def http_error(request: Request, exc: StarletteHTTPException):
+    if exc.status_code == 404 and wants_html(request):
+        return templates.TemplateResponse(request=request, name="errors/404.html", status_code=404)
+    return await http_exception_handler(request, exc)
+
+
+@app.exception_handler(Exception)
+async def server_error(request: Request, exc: Exception):
+    return templates.TemplateResponse(request=request, name="errors/500.html", status_code=500)
+
 
 
 if __name__ == "__main__":
