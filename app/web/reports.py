@@ -4,15 +4,15 @@ from decimal import Decimal
 from fastapi import APIRouter, Request
 from fastapi.responses import HTMLResponse
 
-from app.core.dates import month_shift
-from app.core.dependencies import Store
-from app.core.templates import templates
-from app.services import finance
-from app.views import charts
-from app.views.dashboard import KpiCard
-from app.views.data_prep import fill_empty_months, fold_small_categories
-from app.views.formatting import money
-from app.views.http import is_htmx
+from core.dates import month_shift
+from core.dependencies import Store
+from core.templates import templates
+from services import finance
+from views import charts
+from views.dashboard import KpiCard
+from views.data_prep import fill_empty_months, fold_small_categories
+from views.formatting import money
+from views.http import is_htmx
 
 router = APIRouter(prefix="/reports", include_in_schema=False)
 PERIOD_OPTIONS = [(3, "Последние 3 месяца"), (6, "Последние 6 месяцев"), (12, "Последние 12 месяцев")]

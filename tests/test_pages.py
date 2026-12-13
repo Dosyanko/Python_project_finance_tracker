@@ -1,6 +1,6 @@
 import pytest
 
-from app.repositories.memory import MemoryStore
+from repositories.memory import MemoryStore
 
 PAGES = ["/", "/accounts", "/accounts/new", "/categories", "/categories/new", "/transactions",
          "/transactions/new", "/budgets", "/budgets/new", "/reports", "/ui-kit"]
@@ -79,7 +79,7 @@ async def test_reports_partial_contains_plotly(client):
 
 
 def test_seed_has_no_accounts_or_transactions():
-    from app.repositories.memory import MemoryStore, seed
+    from repositories.memory import MemoryStore, seed
     empty = MemoryStore()
     seed(empty)
     assert not empty.accounts and not empty.transactions
@@ -92,3 +92,16 @@ async def test_empty_store_pages_open(client, store: MemoryStore):
     for url in ("/", "/accounts", "/transactions", "/budgets", "/reports"):
         response = await client.get(url)
         assert response.status_code == 200, url
+
+
+async def test_api_requires_login(client):
+    response = await client.get("/api/wallets")
+    assert response.status_code == 401
+    assert response.json() == {"detail": "Пользователь не авторизован"}
+
+
+async def test_api_routes_are_under_prefix(client):
+    paths = (await client.get("/openapi.json")).json()["paths"]
+    assert "/api/auth/register" in paths
+    assert "/api/transactions" in paths
+    assert not any(p.startswith("/transactions") for p in paths)

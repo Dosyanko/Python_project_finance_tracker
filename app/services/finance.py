@@ -5,11 +5,11 @@ from decimal import Decimal
 
 import pandas as pd
 
-from app.core.dates import month_end, month_shift
-from app.repositories.memory import Account, Budget, Category, MemoryStore, Transaction
-from app.views.budgets import BudgetRow
-from app.views.formatting import signed_amount
-from app.views.styles import account_style, account_type_label
+from core.dates import month_end, month_shift
+from repositories.memory import Account, Budget, Category, MemoryStore, Transaction
+from views.budgets import BudgetRow
+from views.formatting import signed_amount
+from views.styles import account_style, account_type_label
 
 UNCATEGORIZED_COLOR = "#cbd5e1"
 

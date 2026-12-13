@@ -2,7 +2,7 @@ from datetime import date
 
 import pandas as pd
 
-from app.views.formatting import short_month_label
+from views.formatting import short_month_label
 
 OTHER_COLOR = "#94a3b8"
 

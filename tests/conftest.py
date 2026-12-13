@@ -4,9 +4,9 @@ from decimal import Decimal
 import pytest
 from httpx import ASGITransport, AsyncClient
 
-from app.core.dependencies import get_store
-from app.main import app
-from app.repositories.memory import MemoryStore, seed
+from core.dependencies import get_store
+from main import app
+from repositories.memory import MemoryStore, seed
 
 
 @pytest.fixture

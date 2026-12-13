@@ -1,16 +1,11 @@
 .venv
 .env
-.env.example
 __pycache__/
-*.pyc
+*.py[cod]
+*$py.class
 *.egg-info/
 .pytest_cache/
 .ruff_cache/
 .mypy_cache/
-tests/views/
 docs
-# Python bytecode
-__pycache__/
-*.py[cod]
-*$py.class
 test.py
