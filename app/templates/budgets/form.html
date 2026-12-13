@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% from "macros/forms.html" import field, select, form_errors, actions %}
+{% block title %}{{ "Изменить бюджет" if budget else "Новый бюджет" }} · {{ settings.app_name }}{% endblock %}
+{% block heading %}{{ "Изменить бюджет" if budget else "Новый бюджет" }}{% endblock %}
+{% block content %}
+<div class="card form-card"><div class="card-body">
+  {{ form_errors(errors) }}
+  <form method="post" novalidate>
+    {{ select(errors, values, "category_id", "Категория расходов", category_options) }}
+    {{ field(errors, values, "month", "Месяц", type="month") }}
+    {{ field(errors, values, "limit_amount", "Лимит", placeholder="0,00") }}
+    {{ actions("/budgets?month=" ~ values.get("month", "")) }}
+  </form>
+</div></div>
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% from "macros/forms.html" import field, select, form_errors, actions %}
+{% block title %}{{ "Изменить счёт" if account else "Новый счёт" }} · {{ settings.app_name }}{% endblock %}
+{% block heading %}{{ "Изменить счёт" if account else "Новый счёт" }}{% endblock %}
+{% block content %}
+<div class="card form-card"><div class="card-body">
+  {{ form_errors(errors) }}
+  <form method="post" novalidate>
+    {{ field(errors, values, "name", "Название") }}
+    {{ select(errors, values, "type", "Тип счёта", type_options) }}
+    {{ field(errors, values, "currency", "Валюта (код ISO, например BYN)") }}
+    {{ field(errors, values, "initial_balance", "Начальный баланс", type="text", required=false, placeholder="0,00") }}
+    {{ actions("/accounts") }}
+  </form>
+</div></div>
+{% endblock %}

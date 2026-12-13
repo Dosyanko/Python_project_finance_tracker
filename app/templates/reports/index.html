@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Отчёты · {{ settings.app_name }}{% endblock %}
+{% block heading %}Отчёты{% endblock %}
+{% block page_actions %}
+<form action="/reports" method="get" hx-get="/reports" hx-target="#report-body" hx-push-url="true"
+      hx-trigger="change" hx-indicator="#report-spin" class="d-flex align-items-center gap-2">
+  <span id="report-spin" class="htmx-indicator"><span class="spinner-border spinner-border-sm text-secondary"></span></span>
+  <label class="visually-hidden" for="months">Период</label>
+  <select class="form-select" id="months" name="months">
+    {% for value, label in period_options %}<option value="{{ value }}" {{ 'selected' if value == months }}>{{ label }}</option>{% endfor %}
+  </select>
+  <noscript><button class="btn btn-outline-secondary" type="submit">Показать</button></noscript>
+</form>
+{% endblock %}
+{% block content %}
+<div id="report-body">{% include "partials/report_body.html" %}</div>
+{% endblock %}

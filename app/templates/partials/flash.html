@@ -1,0 +1,6 @@
+{% for f in get_flashes(request) %}
+<div class="alert alert-{{ f.kind }} alert-dismissible fade show py-2" role="alert">
+  {{ f.message }}
+  <button class="btn-close" type="button" data-bs-dismiss="alert" aria-label="Закрыть"></button>
+</div>
+{% endfor %}

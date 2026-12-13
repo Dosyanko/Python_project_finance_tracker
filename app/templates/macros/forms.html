@@ -1,0 +1,36 @@
+{% macro field(errors, values, name, label, type="text", required=true, step="", placeholder="") %}
+<div class="mb-3">
+  <label class="form-label" for="{{ name }}">{{ label }}</label>
+  <input class="form-control {{ 'is-invalid' if errors.get(name) }} {{ 'form-control-color' if type == 'color' }}"
+         id="{{ name }}" name="{{ name }}" type="{{ type }}" value="{{ values.get(name, '') }}"
+         {% if step %}step="{{ step }}"{% endif %} {% if placeholder %}placeholder="{{ placeholder }}"{% endif %}
+         {% if required %}required{% endif %}>
+  {% if errors.get(name) %}<div class="invalid-feedback">{{ errors[name] }}</div>{% endif %}
+</div>
+{% endmacro %}
+
+{% macro select(errors, values, name, label, options, blank="") %}
+<div class="mb-3">
+  <label class="form-label" for="{{ name }}">{{ label }}</label>
+  <select class="form-select {{ 'is-invalid' if errors.get(name) }}" id="{{ name }}" name="{{ name }}">
+    {% if blank %}<option value="">{{ blank }}</option>{% endif %}
+    {% for value, text in options %}
+    <option value="{{ value }}" {{ 'selected' if values.get(name, '') | string == value | string }}>{{ text }}</option>
+    {% endfor %}
+  </select>
+  {% if errors.get(name) %}<div class="invalid-feedback">{{ errors[name] }}</div>{% endif %}
+</div>
+{% endmacro %}
+
+{% macro form_errors(errors) %}
+{% if errors %}
+<div class="alert alert-danger py-2">Проверьте поля формы: найдено ошибок — {{ errors | length }}.</div>
+{% endif %}
+{% endmacro %}
+
+{% macro actions(cancel_url) %}
+<div class="d-flex gap-2">
+  <button class="btn btn-primary" type="submit">Сохранить</button>
+  <a class="btn btn-outline-secondary" href="{{ cancel_url }}">Отмена</a>
+</div>
+{% endmacro %}

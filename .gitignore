@@ -1,6 +1,11 @@
 .venv
 .env
-
-python_project_finance_tracker.egg-info
-
+.env.example
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+tests/views/
 docs
