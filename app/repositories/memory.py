@@ -6,6 +6,7 @@ from decimal import Decimal
 @dataclass
 class Account:
     id: int
+    user_id: int
     name: str
     type: str
     currency: str
@@ -15,6 +16,7 @@ class Account:
 @dataclass
 class Category:
     id: int
+    user_id: int
     name: str
     kind: str
     color: str
@@ -23,6 +25,7 @@ class Category:
 @dataclass
 class Transaction:
     id: int
+    user_id: int
     account_id: int
     category_id: int | None
     type: str
@@ -35,6 +38,7 @@ class Transaction:
 @dataclass
 class Budget:
     id: int
+    user_id: int
     category_id: int
     month: date
     limit_amount: Decimal
