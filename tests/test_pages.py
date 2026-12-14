@@ -16,8 +16,8 @@ async def test_page_opens(client, url):
 
 
 async def test_active_menu_item(client):
-    response = await client.get("/accounts")
-    assert 'class="nav-link active"\n     href="/accounts"' in response.text
+    response = await client.get("/categories")
+    assert 'class="nav-link active"\n     href="/categories"' in response.text
 
 
 async def test_404_page(client):
