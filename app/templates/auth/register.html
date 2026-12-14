@@ -9,7 +9,7 @@
   {{ field(errors, values, "name", "Имя") }}
   {{ field(errors, values, "email", "Email", type="email", placeholder="you@example.com") }}
   {{ field(errors, values, "password", "Пароль", type="password") }}
-  <div class="form-text mt-n2 mb-3">Минимум 8 символов.</div>
+  {% if not errors.get("password") %}<div class="form-text mt-n2 mb-3">Минимум 8 символов.</div>{% endif %}
   {{ field(errors, values, "password_confirm", "Повторите пароль", type="password") }}
   <button class="btn btn-primary w-100" type="submit">Создать аккаунт</button>
 </form>
