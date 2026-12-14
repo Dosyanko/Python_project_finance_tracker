@@ -1,22 +1,38 @@
 {% extends "base.html" %}
 {% from "macros/forms.html" import field, select, form_errors, actions %}
-{% block title %}{{ "Изменить транзакцию" if tx else "Новая транзакция" }} · {{ settings.app_name }}{% endblock %}
-{% block heading %}{{ "Изменить транзакцию" if tx else "Новая транзакция" }}{% endblock %}
+{% block title %}{{ "Изменить операцию" if tx else "Новая операция" }} · {{ settings.app_name }}{% endblock %}
+{% block heading %}{{ "Изменить операцию" if tx else "Новая операция" }}{% endblock %}
 {% block content %}
 <div class="card form-card"><div class="card-body">
   {{ form_errors(errors) }}
+  {% if errors.get("form") %}<div class="alert alert-danger py-2">{{ errors["form"] }}</div>{% endif %}
   <form method="post" novalidate>
+    {% if tx %}
+    <input type="hidden" name="transaction_type" value="{{ values.transaction_type }}">
+    <input type="hidden" name="wallet_id" value="{{ values.wallet_id }}">
     <div class="row">
-      <div class="col-md-6">{{ select(errors, values, "type", "Тип", type_options) }}</div>
-      <div class="col-md-6">{{ field(errors, values, "amount", "Сумма", placeholder="0,00") }}</div>
+      <div class="col-md-6 mb-3">
+        <div class="form-label">Тип</div>
+        <div class="form-control-plaintext">{{ dict(type_options)[values.transaction_type] }}</div>
+      </div>
+      <div class="col-md-6 mb-3">
+        <div class="form-label">Кошелёк</div>
+        <div class="form-control-plaintext">{{ dict(wallet_options)[values.wallet_id | int] }}</div>
+      </div>
     </div>
+    <p class="small text-muted mt-n2">Тип и кошелёк после создания не меняются. Если ошиблись, удалите операцию и создайте новую.</p>
+    {% else %}
     <div class="row">
-      <div class="col-md-6">{{ select(errors, values, "account_id", "Счёт", account_options) }}</div>
-      <div class="col-md-6">{{ select(errors, values, "category_id", "Категория", category_options, blank="— без категории —") }}</div>
+      <div class="col-md-6">{{ select(errors, values, "transaction_type", "Тип", type_options) }}</div>
+      <div class="col-md-6">{{ select(errors, values, "wallet_id", "Кошелёк", wallet_options) }}</div>
+    </div>
+    {% endif %}
+    <div class="row">
+      <div class="col-md-6">{{ field(errors, values, "amount", "Сумма", placeholder="0,00") }}</div>
+      <div class="col-md-6">{{ select(errors, values, "category_id", "Категория", category_options, blank="— выберите —") }}</div>
     </div>
     {{ field(errors, values, "date", "Дата", type="date") }}
-    {{ field(errors, values, "description", "Описание", required=false) }}
-    {{ field(errors, values, "payee", "Получатель / плательщик", required=false) }}
+    {{ field(errors, values, "description", "Описание", required=false, placeholder="Например, кофе с собой") }}
     {{ actions("/transactions") }}
   </form>
 </div></div>

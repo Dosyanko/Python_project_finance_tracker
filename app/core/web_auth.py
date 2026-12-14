@@ -1,3 +1,4 @@
+from dataclasses import dataclass
 from typing import Annotated
 from urllib.parse import quote
 
@@ -11,6 +12,13 @@ from repositories.user_repository import UserRepository
 SESSION_USER_KEY = "user_id"
 
 Db = Annotated[AsyncSession, Depends(get_db)]
+
+
+@dataclass(frozen=True)
+class UserInfo:
+    id: int
+    email: str
+    name: str
 
 
 class LoginRequired(Exception):
@@ -43,7 +51,7 @@ async def get_optional_user(request: Request, db: Db) -> User | None:
     if user is None:
         log_out(request)
         return None
-    request.state.user = user
+    request.state.user = UserInfo(id=user.id, email=user.email, name=user.name)
     return user
 
 

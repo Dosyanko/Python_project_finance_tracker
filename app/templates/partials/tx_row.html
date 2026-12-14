@@ -1,21 +1,21 @@
 {% from "macros/ui.html" import amount, delete_button %}
-<tr id="tx-{{ t.id }}" class="{{ 'row-uncategorized' if not t.category_id }}">
+<tr id="tx-{{ t.id }}">
   <td class="text-nowrap text-muted">{{ t.date | date_ru }}</td>
-  <td>{{ t.description }}{% if t.payee %}<div class="small text-muted">{{ t.payee }}</div>{% endif %}</td>
-  <td class="small">{{ t.account_name }}</td>
+  <td>{{ t.description or "—" }}</td>
+  <td class="small">{{ t.wallet_name }}</td>
   <td>
     <div class="d-flex align-items-center gap-2">
       <span class="dot" style="background: {{ t.category_color }}"></span>
       <select class="form-select form-select-sm category-select" name="category_id" aria-label="Категория"
               hx-post="/transactions/{{ t.id }}/category" hx-target="closest tr" hx-swap="outerHTML">
-        <option value="">— без категории —</option>
-        {% for c in categories %}<option value="{{ c.id }}" {{ 'selected' if t.category_id == c.id }}>{{ c.name }}</option>{% endfor %}
+        {% for c in categories_by_type.get(t.transaction_type, []) %}<option value="{{ c.id }}" {{ 'selected' if t.category_id == c.id }}>{{ c.name }}</option>{% endfor %}
       </select>
     </div>
+    {% if row_error %}<div class="small text-danger mt-1">{{ row_error }}</div>{% endif %}
   </td>
-  <td class="text-end fw-semibold text-nowrap">{{ amount(t.signed, t.currency) }}</td>
+  <td class="text-end fw-semibold text-nowrap {{ t.signed | amount_class }}">{{ amount(t.signed, t.currency) }}</td>
   <td class="text-end text-nowrap">
     <a class="btn btn-sm btn-outline-secondary" href="/transactions/{{ t.id }}/edit" aria-label="Изменить"><i class="bi bi-pencil"></i></a>
-    {{ delete_button("/transactions/" ~ t.id ~ "/delete", "Удалить транзакцию?", label="") }}
+    {{ delete_button("/transactions/" ~ t.id ~ "/delete", "Удалить операцию? Баланс кошелька будет пересчитан.", label="") }}
   </td>
 </tr>
