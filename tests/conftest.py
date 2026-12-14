@@ -2,10 +2,13 @@ from datetime import date
 from decimal import Decimal
 
 import pytest
+from fastapi import Request
 from httpx import ASGITransport, AsyncClient
 
 from core.dependencies import get_store
+from core.web_auth import get_optional_user
 from main import app
+from models.user import User
 from repositories.memory import MemoryStore, seed
 
 
@@ -26,7 +29,13 @@ def store() -> MemoryStore:
 
 @pytest.fixture
 async def client(store: MemoryStore):
+    def fake_user(request: Request) -> User:
+        user = User(id=1, email="test@example.com", name="Тест", password="")
+        request.state.user = user
+        return user
+
     app.dependency_overrides[get_store] = lambda: store
+    app.dependency_overrides[get_optional_user] = fake_user
     transport = ASGITransport(app=app, raise_app_exceptions=False)
     async with AsyncClient(transport=transport, base_url="http://test",
                            headers={"accept": "text/html"}) as c:

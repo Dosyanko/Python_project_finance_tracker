@@ -9,6 +9,12 @@
     <button class="btn btn-sm btn-outline-light w-100 mt-2" type="submit">Выйти</button>
   </form>
 </div>
+{% elif request.session.get("user_id") %}
+<div class="sidebar-user">
+  <form method="post" action="/logout">
+    <button class="btn btn-sm btn-outline-light w-100" type="submit">Выйти</button>
+  </form>
+</div>
 {% else %}
 <div class="sidebar-user">
   <a class="btn btn-sm btn-outline-light w-100" href="/login">Войти</a>

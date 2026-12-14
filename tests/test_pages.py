@@ -1,5 +1,7 @@
 import pytest
+from httpx import ASGITransport, AsyncClient
 
+from main import app
 from repositories.memory import MemoryStore
 
 PAGES = ["/", "/accounts", "/accounts/new", "/categories", "/categories/new", "/transactions",
@@ -105,3 +107,28 @@ async def test_api_routes_are_under_prefix(client):
     assert "/api/auth/register" in paths
     assert "/api/transactions" in paths
     assert not any(p.startswith("/transactions") for p in paths)
+
+
+async def test_guest_sees_home_page():
+    transport = ASGITransport(app=app)
+    async with AsyncClient(transport=transport, base_url="http://test") as guest:
+        response = await guest.get("/")
+    assert response.status_code == 200
+    assert 'href="/login"' in response.text
+    assert 'href="/register"' in response.text
+    assert "app-sidebar" not in response.text
+
+
+@pytest.mark.parametrize("url", ["/accounts", "/transactions", "/budgets", "/reports"])
+async def test_guest_is_sent_to_login(url):
+    transport = ASGITransport(app=app)
+    async with AsyncClient(transport=transport, base_url="http://test") as guest:
+        response = await guest.get(url)
+    assert response.status_code == 303
+    assert response.headers["location"] == f"/login?next={url}"
+
+
+async def test_logged_in_user_sees_logout(client):
+    response = await client.get("/accounts")
+    assert 'action="/logout"' in response.text
+    assert 'href="/login"' not in response.text

@@ -88,15 +88,15 @@ async def register(request: Request, db: Db):
     except UserAlreadyExistsError as exc:
         return render(request, "register", values, {"email": exc.message}, 409)
     log_in(request, user)
-    flash(request, "Аккаунт создан. Добавьте первый кошелёк.")
-    return redirect(request, "/wallets")
+    flash(request, "Аккаунт создан")
+    return redirect(request, "/")
 
 
 @router.post("/logout")
 async def logout(request: Request):
     log_out(request)
     flash(request, "Вы вышли из аккаунта", "info")
-    return redirect(request, "/login")
+    return redirect(request, "/")
 
 
 @router.get("/account/password", response_class=HTMLResponse)
