@@ -2,7 +2,7 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
 import uvicorn
-from fastapi import FastAPI, Request, status
+from fastapi import Depends, FastAPI, Request, status
 from fastapi.exception_handlers import http_exception_handler
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
@@ -25,7 +25,7 @@ from core.exceptions import (
     ValidationError,
 )
 from core.templates import templates
-from core.web_auth import LoginRequired, login_url
+from core.web_auth import LoginRequired, get_web_user, login_url
 from views.http import redirect
 from web import accounts, budgets, categories, dashboard, reports, transactions, uikit
 from web import auth as auth_pages
@@ -107,8 +107,11 @@ app.include_router(categories_router, prefix=API_PREFIX)
 app.include_router(transactions_router, prefix=API_PREFIX)
 app.include_router(budgets_router, prefix=API_PREFIX)
 
-for page in (auth_pages, dashboard, accounts, categories, transactions, budgets, reports, uikit):
+for page in (auth_pages, dashboard, uikit):
     app.include_router(page.router)
+
+for page in (accounts, categories, transactions, budgets, reports):
+    app.include_router(page.router, dependencies=[Depends(get_web_user)])
 
 
 if __name__ == "__main__":
