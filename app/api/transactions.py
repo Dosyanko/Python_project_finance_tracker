@@ -1,6 +1,7 @@
 from datetime import datetime
 
-from fastapi import APIRouter, Depends, Response, status
+from fastapi import APIRouter, Depends, Query, Response, status
+from pydantic import BaseModel
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from core.dependencies import get_current_user, get_db
@@ -16,42 +17,59 @@ from schemas.transaction import (
 )
 
 router = APIRouter(prefix="/transactions", tags=["transactions"])
+transaction_repository = TransactionRepository()
 transaction_service = TransactionService(
-    TransactionRepository(),
+    transaction_repository,
     WalletRepository(),
     CategoryRepository(),
 )
 
 
-@router.post("", response_model=TransactionResponse, status_code=status.HTTP_201_CREATED)
+class PaginatedTransactionsResponse(BaseModel):
+    items: list[TransactionResponse]
+    total: int
+    page: int
+    pages: int
+
+
+@router.post(
+    "", response_model=TransactionResponse, status_code=status.HTTP_201_CREATED
+)
 async def create_transaction(
     transaction_in: TransactionCreate,
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    return await transaction_service.create_transaction(db, current_user.id, transaction_in)
+    return await transaction_service.create_transaction(
+        db, current_user.id, transaction_in
+    )
 
 
-@router.get("", response_model=list[TransactionResponse])
+@router.get("", response_model=PaginatedTransactionsResponse)
 async def get_transactions(
+    q: str | None = Query(
+        default=None,
+        description="Поиск по описанию, названию категории и названию счёта",
+    ),
+    page: int = Query(default=1, ge=1, description="Номер страницы"),
+    page_size: int = Query(default=20, ge=1, le=100, description="Размер страницы"),
     wallet_id: int | None = None,
     category_id: int | None = None,
     start_date: datetime | None = None,
     end_date: datetime | None = None,
-    skip: int = 0,
-    limit: int = 50,
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    return await transaction_service.get_transactions(
+    return await transaction_repository.get_filtered_paginated(
         db=db,
         user_id=current_user.id,
         wallet_id=wallet_id,
         category_id=category_id,
         start_date=start_date,
         end_date=end_date,
-        skip=skip,
-        limit=limit,
+        q=q,
+        page=page,
+        page_size=page_size,
     )
 
 
@@ -61,7 +79,9 @@ async def get_transaction(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    return await transaction_service.get_transaction(db, transaction_id, current_user.id)
+    return await transaction_service.get_transaction(
+        db, transaction_id, current_user.id
+    )
 
 
 @router.patch("/{transaction_id}", response_model=TransactionResponse)
