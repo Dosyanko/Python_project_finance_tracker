@@ -4,6 +4,7 @@ from typing import AsyncIterator
 import uvicorn
 from fastapi import FastAPI, Request, status
 from fastapi.responses import HTMLResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from starlette.middleware.sessions import SessionMiddleware
 
@@ -22,6 +23,7 @@ from core.exceptions import (
     NotFoundError,
     ValidationError,
 )
+from views.navigation import NAV_ITEMS, is_active
 
 
 @asynccontextmanager
@@ -65,8 +67,12 @@ async def app_exception_handler(request: Request, exc: AppException) -> JSONResp
     )
 
 
+app.mount("/static", StaticFiles(directory=BASE_DIR / "app" / "static"), name="static")
+
 templates = Jinja2Templates(directory=str(BASE_DIR / "app" / "templates"))
 templates.env.globals["settings"] = settings
+templates.env.globals["nav_items"] = NAV_ITEMS
+templates.env.globals["is_active"] = is_active
 
 app.include_router(health_router)
 app.include_router(auth_router)

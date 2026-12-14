@@ -5,3 +5,8 @@ __pycache__/
 *.py[cod]
 *$py.class
 test.py
+python_project_finance_tracker.egg-info
+docs
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/

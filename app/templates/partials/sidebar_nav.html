@@ -1,0 +1,6 @@
+{% for item in nav_items %}
+  <a class="nav-link {{ 'active' if is_active(request.url.path, item.url, item.exact) }}"
+     href="{{ item.url }}">
+    <i class="bi bi-{{ item.icon }}"></i><span>{{ item.title }}</span>
+  </a>
+{% endfor %}
