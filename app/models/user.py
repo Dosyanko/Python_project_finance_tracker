@@ -1,9 +1,8 @@
 from datetime import datetime
 
+from models.base import Base
 from sqlalchemy import DateTime, Integer, String, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
-
-from models.base import Base
 
 
 class User(Base):
@@ -19,3 +18,6 @@ class User(Base):
 
     wallets = relationship("Wallet", back_populates="user", cascade="all, delete-orphan")
     budgets = relationship("Budget", back_populates="user", cascade="all, delete-orphan")
+    password_reset_tokens = relationship(
+        "PasswordResetToken", back_populates="user", cascade="all, delete-orphan"
+    )
