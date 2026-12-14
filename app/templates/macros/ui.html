@@ -1,0 +1,45 @@
+{% macro kpi_card(card) %}
+<div class="card kpi-card h-100">
+  <div class="card-body">
+    <div class="kpi-title">{{ card.title }}</div>
+    <div class="kpi-value">{{ card.value }}</div>
+    {% if card.subtitle %}<div class="small text-muted">{{ card.subtitle }}</div>{% endif %}
+    {% if card.link_url %}<a class="small text-muted" href="{{ card.link_url }}">{{ card.link_label }}</a>{% endif %}
+  </div>
+</div>
+{% endmacro %}
+
+{% macro badge(text, tone) %}
+<span class="badge type-badge bg-{{ tone }}-subtle text-{{ tone }}">{{ text }}</span>
+{% endmacro %}
+
+{% macro amount(value, currency="BYN") %}
+<span class="amount {{ value | amount_class }}">{{ value | money(currency) }}</span>
+{% endmacro %}
+
+{% macro progress(row) %}
+<div class="progress" role="progressbar" aria-label="{{ row.category }}" aria-valuenow="{{ row.percent }}"
+     aria-valuemin="0" aria-valuemax="100" style="height:.6rem">
+  <div class="progress-bar bg-{{ row.bar_color }}" style="width: {{ row.bar_width }}%"></div>
+</div>
+{% endmacro %}
+
+{% macro category_pill(name, color) %}
+<span class="category-pill"><span class="dot" style="background: {{ color }}"></span>{{ name }}</span>
+{% endmacro %}
+
+{% macro empty_state(title, text, cta_url="", cta_label="") %}
+<div class="text-center py-5 text-muted">
+  <h5>{{ title }}</h5>
+  <p>{{ text }}</p>
+  {% if cta_url %}<a class="btn btn-outline-secondary btn-sm" href="{{ cta_url }}">{{ cta_label }}</a>{% endif %}
+</div>
+{% endmacro %}
+
+{% macro delete_button(url, confirm_text, label="Удалить", small=true) %}
+<form method="post" action="{{ url }}" hx-post="{{ url }}" hx-confirm="{{ confirm_text }}" class="d-inline">
+  <button class="btn {{ 'btn-sm' if small }} btn-outline-danger" type="submit" aria-label="{{ label }}">
+    <i class="bi bi-trash"></i>{% if label %} {{ label }}{% endif %}
+  </button>
+</form>
+{% endmacro %}

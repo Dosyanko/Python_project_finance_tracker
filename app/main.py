@@ -1,11 +1,12 @@
+from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
-from typing import AsyncIterator
 
 import uvicorn
 from fastapi import FastAPI, Request, status
-from fastapi.responses import HTMLResponse, JSONResponse
+from fastapi.exception_handlers import http_exception_handler
+from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
-from fastapi.templating import Jinja2Templates
+from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.middleware.sessions import SessionMiddleware
 
 from api.auth import router as auth_router
@@ -23,7 +24,10 @@ from core.exceptions import (
     NotFoundError,
     ValidationError,
 )
-from views.navigation import NAV_ITEMS, is_active
+from core.templates import templates
+from web import accounts, budgets, categories, dashboard, reports, transactions, uikit
+
+API_PREFIX = "/api"
 
 
 @asynccontextmanager
@@ -47,6 +51,8 @@ app.add_middleware(
     https_only=settings.session_https_only,
 )
 
+app.mount("/static", StaticFiles(directory=BASE_DIR / "app" / "static"), name="static")
+
 
 @app.exception_handler(AppException)
 async def app_exception_handler(request: Request, exc: AppException) -> JSONResponse:
@@ -67,24 +73,34 @@ async def app_exception_handler(request: Request, exc: AppException) -> JSONResp
     )
 
 
-app.mount("/static", StaticFiles(directory=BASE_DIR / "app" / "static"), name="static")
+def wants_html(request: Request) -> bool:
+    is_api = request.url.path.startswith(API_PREFIX)
+    return not is_api and "text/html" in request.headers.get("accept", "")
 
-templates = Jinja2Templates(directory=str(BASE_DIR / "app" / "templates"))
-templates.env.globals["settings"] = settings
-templates.env.globals["nav_items"] = NAV_ITEMS
-templates.env.globals["is_active"] = is_active
+
+@app.exception_handler(StarletteHTTPException)
+async def http_error(request: Request, exc: StarletteHTTPException):
+    if exc.status_code == 404 and wants_html(request):
+        return templates.TemplateResponse(request=request, name="errors/404.html", status_code=404)
+    return await http_exception_handler(request, exc)
+
+
+@app.exception_handler(Exception)
+async def server_error(request: Request, exc: Exception):
+    if wants_html(request):
+        return templates.TemplateResponse(request=request, name="errors/500.html", status_code=500)
+    return JSONResponse(status_code=500, content={"detail": "Internal Server Error"})
+
 
 app.include_router(health_router)
-app.include_router(auth_router)
-app.include_router(wallets_router)
-app.include_router(categories_router)
-app.include_router(transactions_router)
-app.include_router(budgets_router)
+app.include_router(auth_router, prefix=API_PREFIX)
+app.include_router(wallets_router, prefix=API_PREFIX)
+app.include_router(categories_router, prefix=API_PREFIX)
+app.include_router(transactions_router, prefix=API_PREFIX)
+app.include_router(budgets_router, prefix=API_PREFIX)
 
-
-@app.get("/", response_class=HTMLResponse, include_in_schema=False)
-async def index(request: Request):
-    return templates.TemplateResponse(request=request, name="index.html")
+for page in (dashboard, accounts, categories, transactions, budgets, reports, uikit):
+    app.include_router(page.router)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,19 @@
+{% if page.total_pages > 1 %}
+<nav aria-label="Страницы">
+  <ul class="pagination pagination-sm mb-0 flex-wrap">
+    <li class="page-item {{ 'disabled' if not page.has_prev }}">
+      <a class="page-link" href="{{ page.url(page.page - 1) }}" hx-get="{{ page.url(page.page - 1) }}"
+         hx-target="#tx-table" hx-push-url="true" aria-label="Назад">&laquo;</a>
+    </li>
+    {% for n in page.window() %}
+    <li class="page-item {{ 'active' if n == page.page }}">
+      <a class="page-link" href="{{ page.url(n) }}" hx-get="{{ page.url(n) }}" hx-target="#tx-table" hx-push-url="true">{{ n }}</a>
+    </li>
+    {% endfor %}
+    <li class="page-item {{ 'disabled' if not page.has_next }}">
+      <a class="page-link" href="{{ page.url(page.page + 1) }}" hx-get="{{ page.url(page.page + 1) }}"
+         hx-target="#tx-table" hx-push-url="true" aria-label="Вперёд">&raquo;</a>
+    </li>
+  </ul>
+</nav>
+{% endif %}

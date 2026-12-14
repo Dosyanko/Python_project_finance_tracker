@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% from "macros/forms.html" import field, select, form_errors, actions %}
+{% block title %}{{ "Изменить категорию" if category else "Новая категория" }} · {{ settings.app_name }}{% endblock %}
+{% block heading %}{{ "Изменить категорию" if category else "Новая категория" }}{% endblock %}
+{% block content %}
+<div class="card form-card"><div class="card-body">
+  {{ form_errors(errors) }}
+  <form method="post" novalidate>
+    {{ field(errors, values, "name", "Название") }}
+    {{ select(errors, values, "kind", "Тип", kind_options) }}
+    {{ field(errors, values, "color", "Цвет", type="color") }}
+    {{ actions("/categories") }}
+  </form>
+</div></div>
+{% endblock %}

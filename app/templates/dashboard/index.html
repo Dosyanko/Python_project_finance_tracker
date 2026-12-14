@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% from "macros/ui.html" import kpi_card, category_pill, amount, empty_state %}
+{% block title %}Dashboard · {{ settings.app_name }}{% endblock %}
+{% block heading %}Dashboard{% endblock %}
+{% block page_actions %}<a class="btn btn-success" href="/transactions/new"><i class="bi bi-plus-lg"></i> Транзакция</a>{% endblock %}
+{% block content %}
+<div class="row g-3 mb-3">
+  {% for card in kpis %}<div class="col-12 col-sm-6 col-xl-3">{{ kpi_card(card) }}</div>{% endfor %}
+</div>
+<div class="row g-3">
+  <div class="col-12 col-xl-6">
+    <div class="card h-100"><div class="card-body">
+      <h2 class="card-title-sm">Доходы и расходы</h2>
+      {{ bar_chart | safe }}
+    </div></div>
+  </div>
+  <div class="col-12 col-xl-6">
+    <div class="card h-100"><div class="card-body">
+      <div class="d-flex justify-content-between align-items-center">
+        <h2 class="card-title-sm">Последние транзакции</h2>
+        <a class="small" href="/transactions">Все →</a>
+      </div>
+      {% if recent %}
+      <div class="table-responsive">
+        <table class="table table-sm align-middle mb-0">
+          <thead><tr><th>Дата</th><th>Описание</th><th>Категория</th><th class="text-end">Сумма</th></tr></thead>
+          <tbody>
+          {% for t in recent %}
+            <tr>
+              <td class="text-nowrap text-muted">{{ t.date | date_ru }}</td>
+              <td>{{ t.payee or t.description }}</td>
+              <td>{{ category_pill(t.category_name, t.category_color) }}</td>
+              <td class="text-end">{{ amount(t.signed, t.currency) }}</td>
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+        {{ empty_state("Пока нет транзакций", "Добавьте первую транзакцию.", "/transactions/new", "Добавить") }}
+      {% endif %}
+    </div></div>
+  </div>
+</div>
+{% endblock %}
