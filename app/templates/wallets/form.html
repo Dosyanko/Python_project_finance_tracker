@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% from "macros/forms.html" import field, select, form_errors, actions %}
+{% block title %}{{ "Изменить кошелёк" if wallet else "Новый кошелёк" }} · {{ settings.app_name }}{% endblock %}
+{% block heading %}{{ "Изменить кошелёк" if wallet else "Новый кошелёк" }}{% endblock %}
+{% block content %}
+<div class="card form-card"><div class="card-body">
+  {{ form_errors(errors) }}
+  <form method="post" novalidate>
+    {{ field(errors, values, "name", "Название", placeholder="Например, Карта Беларусбанка") }}
+    {{ select(errors, values, "account_type", "Тип", account_type_options) }}
+    {{ select(errors, values, "currency", "Валюта", currency_options) }}
+    {% if wallet %}
+    <input type="hidden" name="balance" value="{{ values.get('balance', '0') }}">
+    <p class="small text-muted">Баланс меняется только через операции.</p>
+    {% else %}
+    {{ field(errors, values, "balance", "Начальный баланс", required=false, placeholder="0,00") }}
+    {% endif %}
+    {{ actions("/wallets") }}
+  </form>
+</div></div>
+{% endblock %}

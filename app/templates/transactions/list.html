@@ -1,37 +1,48 @@
 {% extends "base.html" %}
-{% block title %}Транзакции · {{ settings.app_name }}{% endblock %}
-{% block heading %}Транзакции{% endblock %}
-{% block page_actions %}<a class="btn btn-success" href="/transactions/new"><i class="bi bi-plus-lg"></i> Транзакция</a>{% endblock %}
+{% block title %}Операции · {{ settings.app_name }}{% endblock %}
+{% block heading %}Операции{% endblock %}
+{% block page_actions %}<a class="btn btn-success" href="/transactions/new"><i class="bi bi-plus-lg"></i> Операция</a>{% endblock %}
 {% block content %}
 <div class="card mb-3"><div class="card-body">
   <form class="row g-2 align-items-end" action="/transactions" method="get"
         hx-get="/transactions" hx-target="#tx-table" hx-push-url="true"
         hx-trigger="change, keyup changed delay:400ms from:#q, submit" hx-indicator="#tx-spin">
-    <div class="col-12 col-md-4">
+    <div class="col-12 col-lg-3">
       <label class="form-label small" for="q">Поиск</label>
-      <input class="form-control" id="q" name="q" placeholder="Описание или получатель" value="{{ q.q }}">
+      <input class="form-control" id="q" name="q" placeholder="Описание или категория" value="{{ q.q }}">
     </div>
-    <div class="col-6 col-md-2">
-      <label class="form-label small" for="account">Счёт</label>
-      <select class="form-select" id="account" name="account">
+    <div class="col-6 col-lg-2">
+      <label class="form-label small" for="wallet">Кошелёк</label>
+      <select class="form-select" id="wallet" name="wallet">
         <option value="">Все</option>
-        {% for a in accounts %}<option value="{{ a.id }}" {{ 'selected' if q.account == a.id }}>{{ a.name }}</option>{% endfor %}
+        {% for w in wallets %}<option value="{{ w.id }}" {{ 'selected' if q.wallet == w.id }}>{{ w.name }}</option>{% endfor %}
       </select>
     </div>
-    <div class="col-6 col-md-3">
+    <div class="col-6 col-lg-2">
       <label class="form-label small" for="category">Категория</label>
       <select class="form-select" id="category" name="category">
         <option value="">Все</option>
-        <option value="none" {{ 'selected' if q.category == 'none' }}>Без категории</option>
-        {% for c in categories %}<option value="{{ c.id }}" {{ 'selected' if q.category == c.id | string }}>{{ c.name }}</option>{% endfor %}
+        {% for c in categories %}<option value="{{ c.id }}" {{ 'selected' if q.category == c.id }}>{{ c.name }}</option>{% endfor %}
       </select>
     </div>
-    <div class="col-8 col-md-2">
-      <label class="form-label small" for="month">Месяц</label>
-      <input class="form-control" type="month" id="month" name="month" value="{{ q.month or '' }}">
+    <div class="col-4 col-lg-1">
+      <label class="form-label small" for="type">Тип</label>
+      <select class="form-select" id="type" name="type">
+        <option value="">Все</option>
+        {% for value, label in type_options %}<option value="{{ value }}" {{ 'selected' if q.type == value }}>{{ label }}</option>{% endfor %}
+      </select>
     </div>
-    <div class="col-4 col-md-1 d-flex align-items-center gap-2">
-      <button class="btn btn-outline-secondary w-100" type="submit" aria-label="Применить фильтры"><i class="bi bi-funnel"></i></button>
+    <div class="col-4 col-lg-2">
+      <label class="form-label small" for="date_from">С</label>
+      <input class="form-control" type="date" id="date_from" name="date_from" value="{{ q.date_from or '' }}">
+    </div>
+    <div class="col-4 col-lg-2">
+      <label class="form-label small" for="date_to">По</label>
+      <input class="form-control" type="date" id="date_to" name="date_to" value="{{ q.date_to or '' }}">
+    </div>
+    <div class="col-12 d-flex align-items-center gap-2">
+      <button class="btn btn-outline-secondary" type="submit"><i class="bi bi-funnel"></i> Применить</button>
+      <a class="btn btn-link btn-sm" href="/transactions">Сбросить</a>
       <span id="tx-spin" class="htmx-indicator"><span class="spinner-border spinner-border-sm text-secondary"></span></span>
     </div>
   </form>

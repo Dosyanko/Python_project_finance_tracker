@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Аналитика · {{ settings.app_name }}{% endblock %}
+{% block heading %}Аналитика{% endblock %}
+{% block content %}
+<div class="card mb-3"><div class="card-body">
+  <form class="row g-2 align-items-end" action="/analytics" method="get"
+        hx-get="/analytics" hx-target="#analytics-body" hx-push-url="true"
+        hx-trigger="change, submit" hx-indicator="#analytics-spin">
+    <div class="col-6 col-md-3">
+      <label class="form-label small" for="date_from">С</label>
+      <input class="form-control" type="date" id="date_from" name="date_from" value="{{ date_from }}">
+    </div>
+    <div class="col-6 col-md-3">
+      <label class="form-label small" for="date_to">По</label>
+      <input class="form-control" type="date" id="date_to" name="date_to" value="{{ date_to }}">
+    </div>
+    <div class="col-12 col-md-6 d-flex align-items-center gap-2">
+      <button class="btn btn-outline-secondary" type="submit">Показать</button>
+      <span id="analytics-spin" class="htmx-indicator"><span class="spinner-border spinner-border-sm text-secondary"></span></span>
+    </div>
+  </form>
+  <div class="d-flex flex-wrap gap-2 mt-3">
+    {% for p in presets %}
+    {% set url = "/analytics?date_from=" ~ p.date_from ~ "&date_to=" ~ p.date_to %}
+    <a class="btn btn-sm {{ 'btn-secondary' if p.date_from == date_from and p.date_to == date_to else 'btn-outline-secondary' }}"
+       href="{{ url }}">{{ p.label }}</a>
+    {% endfor %}
+  </div>
+</div></div>
+<div id="analytics-body">{% include "partials/analytics_body.html" %}</div>
+{% endblock %}

@@ -10,11 +10,11 @@ class NavItem:
 
 NAV_ITEMS: list[NavItem] = [
     NavItem("Dashboard", "/"),
-    NavItem("Accounts", "/accounts", exact=False),
+    NavItem("Wallets", "/wallets", exact=False),
     NavItem("Transactions", "/transactions", exact=False),
     NavItem("Categories", "/categories", exact=False),
     NavItem("Budgets", "/budgets", exact=False),
-    NavItem("Reports", "/reports", exact=False),
+    NavItem("Analytics", "/analytics", exact=False),
 ]
 
 

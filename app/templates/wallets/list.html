@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% from "macros/ui.html" import badge, amount, empty_state, delete_button %}
+{% block title %}Кошельки · {{ settings.app_name }}{% endblock %}
+{% block heading %}Кошельки{% endblock %}
+{% block page_actions %}<a class="btn btn-success" href="/wallets/new"><i class="bi bi-plus-lg"></i> Добавить кошелёк</a>{% endblock %}
+{% block content %}
+{% if wallets %}
+{% if totals %}
+<div class="d-flex flex-wrap gap-3 mb-3">
+  {% for currency, total in totals %}
+  <div class="card"><div class="card-body py-2 px-3">
+    <div class="small text-muted">Итого в {{ currency }}</div>
+    <div class="fw-semibold">{{ amount(total, currency) }}</div>
+  </div></div>
+  {% endfor %}
+</div>
+{% endif %}
+<div class="row g-3">
+  {% for w in wallets %}
+  <div class="col-12 col-md-6 col-xl-4">
+    <div class="card h-100"><div class="card-body">
+      <div class="d-flex justify-content-between align-items-start mb-2">
+        <h2 class="h6 fw-semibold mb-0">{{ w.name }}</h2>
+        <span class="d-flex gap-1">{{ badge(account_types.get(w.account_type, w.account_type), "light") }}{{ badge(w.currency, "secondary") }}</span>
+      </div>
+      <div class="account-balance">{{ amount(w.balance, w.currency) }}</div>
+      <a class="small" href="/transactions?wallet={{ w.id }}">Операции кошелька →</a>
+      <hr class="my-2">
+      <div class="d-flex gap-2">
+        <a class="btn btn-sm btn-outline-secondary" href="/wallets/{{ w.id }}/edit"><i class="bi bi-pencil"></i> Изменить</a>
+        {{ delete_button("/wallets/" ~ w.id ~ "/delete", "Удалить кошелёк «" ~ w.name ~ "» и все его операции?") }}
+      </div>
+    </div></div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="card"><div class="card-body">
+  {{ empty_state("Кошельков пока нет", "Создайте первый кошелёк: карту, наличные или вклад.", "/wallets/new", "Добавить кошелёк") }}
+</div></div>
+{% endif %}
+{% endblock %}

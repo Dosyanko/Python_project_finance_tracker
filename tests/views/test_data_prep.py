@@ -27,5 +27,5 @@ def test_fill_empty_months_on_empty_frame():
 def test_fold_small_categories():
     df = pd.DataFrame([{"category": f"c{i}", "total": float(i), "color": "#000"} for i in range(1, 6)])
     result = fold_small_categories(df, keep=3)
-    assert result["category"].tolist() == ["c5", "c4", "c3", "Other"]
+    assert result["category"].tolist() == ["c5", "c4", "c3", "Прочее"]
     assert result.iloc[-1]["total"] == 3.0

@@ -85,10 +85,10 @@ async def wallets(db: AsyncSession, user_id: int) -> list[Wallet]:
 
 async def balances_by_currency(db: AsyncSession, user_id: int) -> list[tuple[str, Decimal]]:
     stmt = (
-        select(Wallet.type, func.sum(Wallet.balance))
+        select(Wallet.currency, func.sum(Wallet.balance))
         .where(Wallet.user_id == user_id)
-        .group_by(Wallet.type)
-        .order_by(Wallet.type)
+        .group_by(Wallet.currency)
+        .order_by(Wallet.currency)
     )
     return [(currency, Decimal(total)) for currency, total in (await db.execute(stmt)).all()]
 
@@ -98,6 +98,15 @@ async def categories(db: AsyncSession, category_type: str | None = None) -> list
     if category_type:
         stmt = stmt.where(Category.type == category_type)
     return list((await db.scalars(stmt)).all())
+
+
+async def category_usage(db: AsyncSession) -> dict[int, int]:
+    usage: dict[int, int] = {}
+    for model in (Transaction, Budget):
+        stmt = select(model.category_id, func.count()).group_by(model.category_id)
+        for category_id, count in (await db.execute(stmt)).all():
+            usage[category_id] = usage.get(category_id, 0) + count
+    return usage
 
 
 def _tx_conditions(user_id: int, search: TxSearch) -> list:
@@ -121,7 +130,7 @@ def _tx_conditions(user_id: int, search: TxSearch) -> list:
 
 def _tx_base(user_id: int, search: TxSearch) -> Select:
     return (
-        select(Transaction, Wallet.name, Wallet.type, Category.name)
+        select(Transaction, Wallet.name, Wallet.currency, Category.name)
         .join(Wallet, Transaction.account_id == Wallet.id)
         .join(Category, Transaction.category_id == Category.id)
         .where(and_(*_tx_conditions(user_id, search)))

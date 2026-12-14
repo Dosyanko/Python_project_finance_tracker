@@ -6,10 +6,14 @@
 <div class="card form-card"><div class="card-body">
   {{ form_errors(errors) }}
   <form method="post" novalidate>
-    {{ select(errors, values, "category_id", "Категория расходов", category_options) }}
-    {{ field(errors, values, "month", "Месяц", type="month") }}
-    {{ field(errors, values, "limit_amount", "Лимит", placeholder="0,00") }}
-    {{ actions("/budgets?month=" ~ values.get("month", "")) }}
+    {{ select(errors, values, "category_id", "Категория расходов", category_options, blank="— выберите —") }}
+    {{ field(errors, values, "amount", "Лимит", placeholder="0,00") }}
+    <div class="row">
+      <div class="col-md-6">{{ field(errors, values, "start_date", "С", type="date") }}</div>
+      <div class="col-md-6">{{ field(errors, values, "end_date", "По", type="date") }}</div>
+    </div>
+    <p class="small text-muted">Потраченное считается по расходам в этой категории за выбранный период во всех ваших кошельках.</p>
+    {{ actions("/budgets") }}
   </form>
 </div></div>
 {% endblock %}

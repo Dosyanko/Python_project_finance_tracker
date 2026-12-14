@@ -1,0 +1,41 @@
+{% from "macros/ui.html" import kpi_card, category_pill %}
+<p class="small text-muted mb-2">Период: {{ date_from | date_ru }} — {{ date_to | date_ru }}</p>
+{% if note %}<div class="alert alert-info py-2">{{ note }}</div>{% endif %}
+<div class="row g-3 mb-3">
+  {% for card in kpis %}<div class="col-12 col-sm-6 col-xl-3">{{ kpi_card(card) }}</div>{% endfor %}
+</div>
+<div class="row g-3 mb-3">
+  <div class="col-12 col-xl-7">
+    <div class="card h-100"><div class="card-body">
+      <h2 class="card-title-sm">Доходы и расходы по дням</h2>
+      {{ daily_chart | safe }}
+    </div></div>
+  </div>
+  <div class="col-12 col-xl-5">
+    <div class="card h-100"><div class="card-body">
+      <h2 class="card-title-sm">Расходы по категориям</h2>
+      {{ donut_chart | safe }}
+    </div></div>
+  </div>
+</div>
+<div class="card"><div class="card-body">
+  <h2 class="card-title-sm">Расходы по категориям</h2>
+  {% if category_rows %}
+  <div class="table-responsive">
+    <table class="table align-middle mb-0">
+      <thead><tr><th>Категория</th><th class="text-end">Потрачено</th><th class="text-end">Доля</th></tr></thead>
+      <tbody>
+      {% for r in category_rows %}
+        <tr>
+          <td>{{ category_pill(r.category, r.color) }}</td>
+          <td class="text-end fw-semibold">{{ r.total | money }}</td>
+          <td class="text-end">{{ "%.1f" | format(r.share) }}%</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="text-muted mb-0">За выбранный период расходов нет.</p>
+  {% endif %}
+</div></div>
