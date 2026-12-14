@@ -2,8 +2,14 @@
 {% from "macros/ui.html" import category_pill, empty_state, delete_button %}
 {% block title %}Категории · {{ settings.app_name }}{% endblock %}
 {% block heading %}Категории{% endblock %}
-{% block page_actions %}<a class="btn btn-success" href="/categories/new"><i class="bi bi-plus-lg"></i> Добавить категорию</a>{% endblock %}
+{% block page_actions %}
+<form method="post" action="/categories/defaults" class="d-inline">
+  <button class="btn btn-outline-secondary" type="submit">Добавить стандартные</button>
+</form>
+<a class="btn btn-success" href="/categories/new"><i class="bi bi-plus-lg"></i> Добавить категорию</a>
+{% endblock %}
 {% block content %}
+<p class="text-muted small">Категории общие для всех пользователей. Категорию, которая уже используется в операциях или бюджетах, удалить нельзя.</p>
 <div class="row g-3">
   {% for label, items in groups %}
   <div class="col-12 col-lg-6">
@@ -12,11 +18,17 @@
       {% if items %}
       <ul class="list-group list-group-flush">
         {% for c in items %}
+        {% set used = usage.get(c.id, 0) %}
         <li class="list-group-item d-flex justify-content-between align-items-center px-0">
-          {{ category_pill(c.name, c.color) }}
+          <div>
+            {{ category_pill(c.name, color_of(c.id)) }}
+            {% if used %}<span class="small text-muted ms-2">используется: {{ used }}</span>{% endif %}
+          </div>
           <div class="d-flex gap-2">
             <a class="btn btn-sm btn-outline-secondary" href="/categories/{{ c.id }}/edit" aria-label="Изменить {{ c.name }}"><i class="bi bi-pencil"></i></a>
-            {{ delete_button("/categories/" ~ c.id ~ "/delete", "Удалить категорию «" ~ c.name ~ "»? Транзакции останутся без категории.", label="") }}
+            {% if not used %}
+            {{ delete_button("/categories/" ~ c.id ~ "/delete", "Удалить категорию «" ~ c.name ~ "»?", label="") }}
+            {% endif %}
           </div>
         </li>
         {% endfor %}

@@ -4,7 +4,7 @@ from httpx import ASGITransport, AsyncClient
 from main import app
 from repositories.memory import MemoryStore
 
-PAGES = ["/", "/accounts", "/accounts/new", "/categories", "/categories/new", "/transactions",
+PAGES = ["/", "/accounts", "/accounts/new", "/transactions",
          "/transactions/new", "/budgets", "/budgets/new", "/reports", "/ui-kit"]
 
 
@@ -16,8 +16,8 @@ async def test_page_opens(client, url):
 
 
 async def test_active_menu_item(client):
-    response = await client.get("/categories")
-    assert 'class="nav-link active"\n     href="/categories"' in response.text
+    response = await client.get("/transactions")
+    assert 'class="nav-link active"\n     href="/transactions"' in response.text
 
 
 async def test_404_page(client):

@@ -7,8 +7,10 @@
   {{ form_errors(errors) }}
   <form method="post" novalidate>
     {{ field(errors, values, "name", "Название") }}
-    {{ select(errors, values, "kind", "Тип", kind_options) }}
-    {{ field(errors, values, "color", "Цвет", type="color") }}
+    {{ select(errors, values, "type", "Тип", type_options) }}
+    {% if used %}
+    <p class="small text-muted">Категория используется ({{ used }}), поэтому её тип изменить нельзя.</p>
+    {% endif %}
     {{ actions("/categories") }}
   </form>
 </div></div>
