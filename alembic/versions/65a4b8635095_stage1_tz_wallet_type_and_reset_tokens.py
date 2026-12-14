@@ -1,7 +1,7 @@
 """stage1 tz wallet type and reset tokens
 
 Revision ID: 65a4b8635095
-Revises: 08d20d86b841
+Revises: 5c1e7a9d2b40
 Create Date: 2026-12-14 21:35:31.360842
 
 """
@@ -13,7 +13,7 @@ from alembic import op
 
 # revision identifiers, used by Alembic.
 revision: str = '65a4b8635095'
-down_revision: str | Sequence[str] | None = '08d20d86b841'
+down_revision: str | Sequence[str] | None = '5c1e7a9d2b40'
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 
