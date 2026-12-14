@@ -1,0 +1,21 @@
+{% extends "auth/layout.html" %}
+{% from "macros/forms.html" import field %}
+
+{% block title %}Вход{% endblock %}
+{% block heading %}Вход{% endblock %}
+
+{% block content %}
+<form method="post" action="/login" novalidate>
+  <input type="hidden" name="next" value="{{ next_url }}">
+  {{ field(errors, values, "email", "Email", type="email", placeholder="you@example.com") }}
+  {{ field(errors, values, "password", "Пароль", type="password") }}
+  <div class="d-flex justify-content-between align-items-center">
+    <button class="btn btn-primary" type="submit">Войти</button>
+    <a class="small" href="/password/forgot">Забыли пароль?</a>
+  </div>
+</form>
+{% endblock %}
+
+{% block footer %}
+Нет аккаунта? <a href="/register">Зарегистрироваться</a>
+{% endblock %}

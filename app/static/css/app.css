@@ -196,3 +196,29 @@
 .htmx-request.htmx-indicator {
   opacity: 1;
 }
+
+.sidebar-user {
+  padding: .75rem;
+  border-top: 1px solid var(--sidebar-hover-bg);
+  color: var(--sidebar-fg);
+  font-size: .85rem;
+}
+
+.sidebar-user-name {
+  color: var(--sidebar-active-fg);
+  font-weight: 600;
+}
+
+.sidebar-user-email {
+  font-size: .75rem;
+  margin-bottom: .4rem;
+}
+
+.sidebar-user-link {
+  color: var(--sidebar-fg);
+  text-decoration: none;
+}
+
+.sidebar-user-link:hover {
+  color: var(--sidebar-active-fg);
+}

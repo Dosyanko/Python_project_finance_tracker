@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Вход{% endblock %} · {{ settings.app_name }}</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', path='css/app.css') }}">
+</head>
+<body class="app-body">
+  <main class="container py-5">
+    <div class="row justify-content-center">
+      <div class="col-12 col-sm-10 col-md-7 col-lg-5 col-xl-4">
+        <a class="d-block text-center text-decoration-none text-dark fs-3 fw-bold mb-4" href="/">finance</a>
+        {% include "partials/flash.html" %}
+        <div class="card shadow-sm border-0">
+          <div class="card-body p-4">
+            <h1 class="h4 mb-3">{% block heading %}{% endblock %}</h1>
+            {% if errors and errors.get("form") %}
+            <div class="alert alert-danger py-2">{{ errors["form"] }}</div>
+            {% endif %}
+            {% block content %}{% endblock %}
+          </div>
+        </div>
+        <div class="text-center small text-secondary mt-3">{% block footer %}{% endblock %}</div>
+      </div>
+    </div>
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

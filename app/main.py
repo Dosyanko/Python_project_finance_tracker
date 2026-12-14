@@ -25,7 +25,10 @@ from core.exceptions import (
     ValidationError,
 )
 from core.templates import templates
+from core.web_auth import LoginRequired, login_url
+from views.http import redirect
 from web import accounts, budgets, categories, dashboard, reports, transactions, uikit
+from web import auth as auth_pages
 
 API_PREFIX = "/api"
 
@@ -73,6 +76,11 @@ async def app_exception_handler(request: Request, exc: AppException) -> JSONResp
     )
 
 
+@app.exception_handler(LoginRequired)
+async def login_required(request: Request, exc: LoginRequired):
+    return redirect(request, login_url(exc.next_url))
+
+
 def wants_html(request: Request) -> bool:
     is_api = request.url.path.startswith(API_PREFIX)
     return not is_api and "text/html" in request.headers.get("accept", "")
@@ -99,7 +107,7 @@ app.include_router(categories_router, prefix=API_PREFIX)
 app.include_router(transactions_router, prefix=API_PREFIX)
 app.include_router(budgets_router, prefix=API_PREFIX)
 
-for page in (dashboard, accounts, categories, transactions, budgets, reports, uikit):
+for page in (auth_pages, dashboard, accounts, categories, transactions, budgets, reports, uikit):
     app.include_router(page.router)
 
 
