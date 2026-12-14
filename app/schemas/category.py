@@ -1,14 +1,18 @@
+from typing import Literal
+
 from pydantic import BaseModel, ConfigDict
+
+CategoryType = Literal["income", "expense"]
 
 
 class CategoryCreate(BaseModel):
     name: str
-    type: str
+    type: CategoryType
 
 
 class CategoryUpdate(BaseModel):
     name: str | None = None
-    type: str | None = None
+    type: CategoryType | None = None
 
 
 class CategoryResponse(BaseModel):
@@ -16,4 +20,4 @@ class CategoryResponse(BaseModel):
 
     id: int
     name: str
-    type: str
+    type: CategoryType
