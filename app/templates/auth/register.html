@@ -1,0 +1,20 @@
+{% extends "auth/layout.html" %}
+{% from "macros/forms.html" import field %}
+
+{% block title %}Регистрация{% endblock %}
+{% block heading %}Регистрация{% endblock %}
+
+{% block content %}
+<form method="post" action="/register" novalidate>
+  {{ field(errors, values, "name", "Имя") }}
+  {{ field(errors, values, "email", "Email", type="email", placeholder="you@example.com") }}
+  {{ field(errors, values, "password", "Пароль", type="password") }}
+  <div class="form-text mt-n2 mb-3">Минимум 8 символов.</div>
+  {{ field(errors, values, "password_confirm", "Повторите пароль", type="password") }}
+  <button class="btn btn-primary w-100" type="submit">Создать аккаунт</button>
+</form>
+{% endblock %}
+
+{% block footer %}
+Уже есть аккаунт? <a href="/login">Войти</a>
+{% endblock %}
