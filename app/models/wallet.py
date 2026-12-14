@@ -1,10 +1,9 @@
 from datetime import datetime
 from decimal import Decimal
 
+from models.base import Base
 from sqlalchemy import DateTime, ForeignKey, Integer, Numeric, String, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
-
-from models.base import Base
 
 
 class Wallet(Base):
@@ -18,7 +17,12 @@ class Wallet(Base):
     balance: Mapped[Decimal] = mapped_column(
         Numeric(15, 2), default=Decimal("0.00"), nullable=False
     )
-    type: Mapped[str] = mapped_column(String(3), default="BYN", nullable=False)
+    account_type: Mapped[str] = mapped_column(
+        String(20), default="card", server_default="card", nullable=False
+    )
+    currency: Mapped[str] = mapped_column(
+        String(3), default="BYN", server_default="BYN", nullable=False
+    )
     last_audit: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), nullable=False
     )
