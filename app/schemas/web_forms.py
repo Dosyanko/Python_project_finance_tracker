@@ -1,7 +1,7 @@
 import re
 from datetime import date
 from decimal import Decimal
-from typing import Any
+from typing import Any, Literal
 
 from pydantic import BaseModel, Field, ValidationInfo, field_validator
 from pydantic_core import PydanticCustomError
@@ -116,8 +116,9 @@ class ResetConfirmForm(BaseModel):
 
 class WalletForm(BaseModel):
     name: str = Field(min_length=2, max_length=60)
+    account_type: Literal["card", "cash"] = "card"
     currency: str = Field(default="BYN", pattern=r"^[A-Z]{3}$")
-    balance: Decimal = Field(default=Decimal(0), max_digits=13, decimal_places=2)
+    balance: Decimal = Field(default=Decimal(0), ge=0, max_digits=13, decimal_places=2)
 
     _strip = field_validator("name", mode="before")(strip)
 

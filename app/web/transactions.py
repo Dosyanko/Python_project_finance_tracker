@@ -67,7 +67,7 @@ async def render_form(request: Request, db: Db, user_id: int, values: dict, erro
         "values": values,
         "errors": errors,
         "tx": tx,
-        "wallet_options": [(w.id, f"{w.name} ({w.type})")
+        "wallet_options": [(w.id, f"{w.name} ({w.currency})")
                            for w in await ledger.wallets(db, user_id)],
         "category_options": [(c.id, f"{c.name} — {TX_TYPE_LABELS[c.type].lower()}")
                              for c in categories],

@@ -7,6 +7,7 @@
   {{ form_errors(errors) }}
   <form method="post" novalidate>
     {{ field(errors, values, "name", "Название", placeholder="Например, Карта Беларусбанка") }}
+    {{ select(errors, values, "account_type", "Тип", account_type_options) }}
     {{ select(errors, values, "currency", "Валюта", currency_options) }}
     {% if wallet %}
     <input type="hidden" name="balance" value="{{ values.get('balance', '0') }}">

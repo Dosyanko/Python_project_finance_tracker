@@ -24,7 +24,9 @@ class UserService:
     async def register_user(self, db: AsyncSession, user_in: UserCreate) -> User:
         existing_user = await self.user_repo.get_by_email(db, email=user_in.email)
         if existing_user:
-            raise UserAlreadyExistsError("Пользователь с таким email уже зарегистрирован")
+            raise UserAlreadyExistsError(
+                "Пользователь с таким email уже зарегистрирован"
+            )
 
         hashed_password = self.hash_password(user_in.password)
         user_data = {
@@ -42,3 +44,23 @@ class UserService:
 
     async def get_user_by_id(self, db: AsyncSession, user_id: int) -> User | None:
         return await self.user_repo.get(db, id=user_id)
+
+    async def change_password(
+        self,
+        db: AsyncSession,
+        user: User,
+        current_password: str,
+        new_password: str,
+    ) -> User:
+        if not self.verify_password(current_password, user.password):
+            raise InvalidCredentialsError("Неверный текущий пароль")
+
+        if self.verify_password(new_password, user.password):
+            raise InvalidCredentialsError("Новый пароль должен отличаться от текущего")
+
+        updated_user = await self.user_repo.update(
+            db,
+            db_obj=user,
+            obj_in={"password": self.hash_password(new_password)},
+        )
+        return updated_user

@@ -17,7 +17,7 @@ async def get_category(db_session, name):
 
 
 async def use_category(db_session, category):
-    wallet = Wallet(user_id=1, name="Карта", balance=Decimal(100), type="BYN")
+    wallet = Wallet(user_id=1, name="Карта", balance=Decimal(100), currency="BYN")
     db_session.add(wallet)
     await db_session.flush()
     db_session.add(Transaction(account_id=wallet.id, category_id=category.id,

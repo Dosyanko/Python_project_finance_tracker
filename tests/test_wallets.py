@@ -21,7 +21,7 @@ async def test_create_and_list(db_client, db_session):
     assert response.status_code == 303
     assert response.headers["location"] == "/wallets"
     wallet = (await db_session.scalars(select(Wallet))).one()
-    assert (wallet.name, wallet.type, wallet.balance) == ("Карта", "BYN", Decimal("100.50"))
+    assert (wallet.name, wallet.currency, wallet.balance) == ("Карта", "BYN", Decimal("100.50"))
     page = await db_client.get("/wallets")
     assert "Кошелёк «Карта» создан" in page.text
     assert "100,50" in page.text
@@ -42,7 +42,7 @@ async def test_edit_keeps_balance(db_client, db_session):
                                           "balance": "999"})
     assert response.status_code == 303
     await db_session.refresh(wallet)
-    assert (wallet.name, wallet.type, wallet.balance) == ("Зарплатная", "USD", Decimal("100.50"))
+    assert (wallet.name, wallet.currency, wallet.balance) == ("Зарплатная", "USD", Decimal("100.50"))
 
 
 async def test_delete(db_client, db_session):

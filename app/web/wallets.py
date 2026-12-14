@@ -17,6 +17,7 @@ from views.http import redirect
 router = APIRouter(prefix="/wallets", include_in_schema=False)
 wallet_service = WalletService(WalletRepository())
 CURRENCIES = ["BYN", "USD", "EUR", "RUB", "PLN"]
+ACCOUNT_TYPES = {"card": "Карта", "cash": "Наличные"}
 
 
 def currency_options(current: str = "") -> list[tuple[str, str]]:
@@ -27,7 +28,8 @@ def currency_options(current: str = "") -> list[tuple[str, str]]:
 def render_form(request: Request, values: dict, errors: dict, wallet: Wallet | None = None,
                 status_code: int = 200) -> Response:
     context = {"values": values, "errors": errors, "wallet": wallet,
-               "currency_options": currency_options(values.get("currency", ""))}
+               "currency_options": currency_options(values.get("currency", "")),
+               "account_type_options": list(ACCOUNT_TYPES.items())}
     return templates.TemplateResponse(request=request, name="wallets/form.html",
                                       context=context, status_code=status_code)
 
@@ -44,13 +46,14 @@ async def wallet_list(request: Request, user: WebUser, db: Db):
     context = {
         "wallets": await ledger.wallets(db, user.id),
         "totals": await ledger.balances_by_currency(db, user.id),
+        "account_types": ACCOUNT_TYPES,
     }
     return templates.TemplateResponse(request=request, name="wallets/list.html", context=context)
 
 
 @router.get("/new", response_class=HTMLResponse)
 async def new_wallet(request: Request, user: WebUser):
-    return render_form(request, {"currency": "BYN", "balance": "0"}, {})
+    return render_form(request, {"account_type": "card", "currency": "BYN", "balance": "0"}, {})
 
 
 @router.post("/new")
@@ -58,7 +61,8 @@ async def create_wallet(request: Request, user: WebUser, db: Db):
     form, errors, values = await parse_form(request, WalletForm)
     if form is None:
         return render_form(request, values, errors, status_code=422)
-    wallet_in = WalletCreate(name=form.name, balance=form.balance, type=form.currency)
+    wallet_in = WalletCreate(name=form.name, balance=form.balance, account_type=form.account_type,
+                             currency=form.currency)
     await wallet_service.create_wallet(db, user.id, wallet_in)
     flash(request, f"Кошелёк «{form.name}» создан")
     return redirect(request, "/wallets")
@@ -67,7 +71,8 @@ async def create_wallet(request: Request, user: WebUser, db: Db):
 @router.get("/{wallet_id}/edit", response_class=HTMLResponse)
 async def edit_wallet(request: Request, wallet_id: int, user: WebUser, db: Db):
     wallet = await get_wallet_or_404(db, wallet_id, user.id)
-    values = {"name": wallet.name, "currency": wallet.type, "balance": str(wallet.balance)}
+    values = {"name": wallet.name, "account_type": wallet.account_type,
+              "currency": wallet.currency, "balance": str(wallet.balance)}
     return render_form(request, values, {}, wallet)
 
 
@@ -77,7 +82,8 @@ async def update_wallet(request: Request, wallet_id: int, user: WebUser, db: Db)
     form, errors, values = await parse_form(request, WalletForm)
     if form is None:
         return render_form(request, values, errors, wallet, status_code=422)
-    wallet_in = WalletUpdate(name=form.name, type=form.currency)
+    wallet_in = WalletUpdate(name=form.name, account_type=form.account_type,
+                             currency=form.currency)
     await wallet_service.update_wallet(db, wallet.id, user.id, wallet_in)
     flash(request, f"Кошелёк «{form.name}» сохранён")
     return redirect(request, "/wallets")

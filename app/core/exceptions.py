@@ -30,6 +30,9 @@ class CategoryNotFoundError(NotFoundError):
 class CategoryAlreadyExistsError(ConflictError):
     pass
 
+class CategoryInUseError(ConflictError):
+    pass
+
 class TransactionNotFoundError(NotFoundError):
     pass
 

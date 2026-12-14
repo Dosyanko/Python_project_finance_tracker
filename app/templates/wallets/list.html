@@ -21,9 +21,9 @@
     <div class="card h-100"><div class="card-body">
       <div class="d-flex justify-content-between align-items-start mb-2">
         <h2 class="h6 fw-semibold mb-0">{{ w.name }}</h2>
-        {{ badge(w.type, "secondary") }}
+        <span class="d-flex gap-1">{{ badge(account_types.get(w.account_type, w.account_type), "light") }}{{ badge(w.currency, "secondary") }}</span>
       </div>
-      <div class="account-balance">{{ amount(w.balance, w.type) }}</div>
+      <div class="account-balance">{{ amount(w.balance, w.currency) }}</div>
       <a class="small" href="/transactions?wallet={{ w.id }}">Операции кошелька →</a>
       <hr class="my-2">
       <div class="d-flex gap-2">
