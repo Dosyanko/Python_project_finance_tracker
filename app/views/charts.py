@@ -56,3 +56,17 @@ def donut_by_category(df: pd.DataFrame) -> str:
     fig = apply_theme(fig)
     fig.update_layout(legend={"orientation": "v", "y": 0.5, "x": 1.02, "xanchor": "left"})
     return fig.to_html(full_html=False, include_plotlyjs=False, config=PLOTLY_CONFIG)
+
+
+def daily_income_vs_expenses(df: pd.DataFrame) -> str:
+    if df.empty or (df["income"].sum() == 0 and df["expenses"].sum() == 0):
+        return empty_chart_html()
+    long = df.melt(id_vars="day", value_vars=["income", "expenses"],
+                   var_name="kind", value_name="amount")
+    long["kind"] = long["kind"].map({"income": "Доходы", "expenses": "Расходы"})
+    fig = px.bar(long, x="day", y="amount", color="kind", barmode="group",
+                 color_discrete_map={"Доходы": INCOME_COLOR, "Расходы": EXPENSE_COLOR})
+    fig.update_traces(marker_cornerradius=3,
+                      hovertemplate="%{x|%d.%m.%Y}<br>%{y:,.2f}<extra>%{fullData.name}</extra>")
+    fig.update_xaxes(tickformat="%d.%m", type="date")
+    return to_html(fig)

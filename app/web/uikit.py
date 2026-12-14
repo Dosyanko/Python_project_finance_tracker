@@ -25,8 +25,8 @@ async def ui_kit(request: Request):
         KpiCard("Общий баланс", money(Decimal("16864.70")), "По всем счетам"),
         KpiCard("Доходы", money(Decimal(5250)), "Декабрь 2026"),
         KpiCard("Расходы", money(Decimal("3847.32")), "Декабрь 2026"),
-        KpiCard("Без категории", "15",
-                link_url="/transactions?category=none", link_label="Разобрать →"),
+        KpiCard("Активные бюджеты", "3", "Превышено: 1",
+                link_url="/budgets", link_label="Бюджеты →"),
     ]
     amounts = [Decimal(4500), Decimal("-87.42"), Decimal(0)]
     context = {"rows": rows, "kpis": kpis, "amounts": amounts}

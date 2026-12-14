@@ -14,7 +14,7 @@ NAV_ITEMS: list[NavItem] = [
     NavItem("Transactions", "/transactions", exact=False),
     NavItem("Categories", "/categories", exact=False),
     NavItem("Budgets", "/budgets", exact=False),
-    NavItem("Reports", "/reports", exact=False),
+    NavItem("Analytics", "/analytics", exact=False),
 ]
 
 

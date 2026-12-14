@@ -1,5 +1,7 @@
 import pytest
+
 from views.navigation import NAV_ITEMS, is_active
+
 
 @pytest.mark.parametrize("path,url,exact,want", [
     ("/", "/", True, True),

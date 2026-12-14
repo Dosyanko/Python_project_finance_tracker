@@ -26,5 +26,5 @@ def fold_small_categories(df: pd.DataFrame, keep: int = 6) -> pd.DataFrame:
     if len(data) <= keep:
         return data
     head, tail = data.iloc[:keep], data.iloc[keep:]
-    other = pd.DataFrame([{"category": "Other", "total": tail["total"].sum(), "color": OTHER_COLOR}])
+    other = pd.DataFrame([{"category": "Прочее", "total": tail["total"].sum(), "color": OTHER_COLOR}])
     return pd.concat([head, other], ignore_index=True)

@@ -128,14 +128,6 @@
   font-variant-numeric: tabular-nums;
 }
 
-.account-icon {
-  display: inline-grid;
-  place-items: center;
-  border-radius: .6rem;
-  width: 3rem;
-  height: 3rem;
-  font-size: 1.35rem;
-}
 
 .account-balance {
   font-size: 1.9rem;
@@ -177,9 +169,6 @@
   min-width: 11rem;
 }
 
-.row-uncategorized {
-  background: #fff7ed;
-}
 
 .chart-empty {
   display: grid;

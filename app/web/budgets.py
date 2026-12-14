@@ -1,102 +1,113 @@
-
 from fastapi import APIRouter, HTTPException, Request
-from fastapi.responses import HTMLResponse
+from fastapi.responses import HTMLResponse, Response
 
-from core.dates import month_param, month_shift, parse_month
-from core.dependencies import Store
+from core.budget_service import BudgetService
+from core.exceptions import AppException, BudgetNotFoundError
 from core.templates import templates
-from repositories.memory import Budget, MemoryStore
-from schemas.forms import BudgetForm
-from services import finance
+from core.web_auth import Db, WebUser
+from models.budget import Budget
+from repositories.budget_repository import BudgetRepository
+from repositories.category_repository import CategoryRepository
+from repositories.transaction_repository import TransactionRepository
+from schemas.budget import BudgetCreate, BudgetUpdate
+from schemas.web_forms import BudgetForm
+from services import ledger
 from views.flash import flash
 from views.form_utils import parse_form
 from views.http import redirect
 
 router = APIRouter(prefix="/budgets", include_in_schema=False)
+budget_service = BudgetService(BudgetRepository(), CategoryRepository(), TransactionRepository())
 
 
-def render_form(request: Request, store: MemoryStore, values: dict, errors: dict,
-                budget: Budget | None = None, status_code: int = 200):
-    options = [(c.id, c.name) for c in finance.sorted_categories(store, "expense")]
+async def render_form(request: Request, db: Db, values: dict, errors: dict,
+                      budget: Budget | None = None, status_code: int = 200) -> Response:
+    options = [(c.id, c.name) for c in await ledger.categories(db, "expense")]
     context = {"values": values, "errors": errors, "budget": budget, "category_options": options}
     return templates.TemplateResponse(request=request, name="budgets/form.html",
                                       context=context, status_code=status_code)
 
 
-def get_budget_or_404(store: MemoryStore, budget_id: int) -> Budget:
-    budget = store.budgets.get(budget_id)
-    if budget is None:
-        raise HTTPException(404)
-    return budget
+async def get_budget_or_404(db: Db, budget_id: int, user_id: int) -> Budget:
+    try:
+        return await budget_service.get_budget(db, budget_id=budget_id, user_id=user_id)
+    except BudgetNotFoundError as exc:
+        raise HTTPException(404) from exc
+
+
+def to_dates(form: BudgetForm) -> dict:
+    return {"category_id": form.category_id, "amount": form.amount,
+            "start_date": ledger.day_start(form.start_date),
+            "end_date": ledger.day_end(form.end_date)}
 
 
 @router.get("", response_class=HTMLResponse)
-async def budget_list(request: Request, store: Store, month: str | None = None):
-    current = parse_month(month)
-    rows = finance.budget_rows(store, current)
+async def budget_list(request: Request, user: WebUser, db: Db):
+    cards = await ledger.budget_cards(db, user.id)
+    active = [c for c in cards if c.is_active]
     context = {
-        "rows": rows,
-        "month": current,
-        "month_value": month_param(current),
-        "prev_month": month_param(month_shift(current, -1)),
-        "next_month": month_param(month_shift(current, 1)),
-        "total_limit": sum((r.limit for r in rows), 0),
-        "total_spent": sum((r.spent for r in rows), 0),
+        "active": sorted(active, key=lambda c: c.percent, reverse=True),
+        "other": [c for c in cards if not c.is_active],
+        "total_limit": sum((c.limit for c in active), ledger.ZERO),
+        "total_spent": sum((c.spent for c in active), ledger.ZERO),
+        "has_categories": bool(await ledger.categories(db, "expense")),
     }
     return templates.TemplateResponse(request=request, name="budgets/list.html", context=context)
 
 
 @router.get("/new", response_class=HTMLResponse)
-async def new_budget(request: Request, store: Store, month: str | None = None):
-    return render_form(request, store, {"month": month_param(parse_month(month))}, {})
+async def new_budget(request: Request, user: WebUser, db: Db):
+    start, end = ledger.month_bounds()
+    values = {"start_date": start.isoformat(), "end_date": end.isoformat()}
+    return await render_form(request, db, values, {})
 
 
 @router.post("/new")
-async def create_budget(request: Request, store: Store):
+async def create_budget(request: Request, user: WebUser, db: Db):
+    user_id = user.id
     form, errors, values = await parse_form(request, BudgetForm)
-    if form is not None and form.category_id not in store.categories:
-        form, errors = None, {"category_id": "Категория не найдена"}
     if form is None:
-        return render_form(request, store, values, errors, status_code=422)
-    finance.save_budget(store, form.category_id, parse_month(form.month), form.limit_amount)
-    flash(request, "Бюджет сохранён")
-    return redirect(request, f"/budgets?month={form.month}")
+        return await render_form(request, db, values, errors, status_code=422)
+    try:
+        await budget_service.create_budget(db, user_id, BudgetCreate(**to_dates(form)))
+    except AppException as exc:
+        await db.rollback()
+        return await render_form(request, db, values, {"category_id": exc.message},
+                                 status_code=422)
+    flash(request, "Бюджет создан")
+    return redirect(request, "/budgets")
 
 
 @router.get("/{budget_id}/edit", response_class=HTMLResponse)
-async def edit_budget(request: Request, budget_id: int, store: Store):
-    budget = get_budget_or_404(store, budget_id)
-    values = {"category_id": str(budget.category_id), "month": month_param(budget.month),
-              "limit_amount": str(budget.limit_amount)}
-    return render_form(request, store, values, {}, budget)
+async def edit_budget(request: Request, budget_id: int, user: WebUser, db: Db):
+    budget = await get_budget_or_404(db, budget_id, user.id)
+    values = {"category_id": str(budget.category_id), "amount": str(budget.amount),
+              "start_date": ledger.to_date(budget.start_date).isoformat(),
+              "end_date": ledger.to_date(budget.end_date).isoformat()}
+    return await render_form(request, db, values, {}, budget)
 
 
 @router.post("/{budget_id}/edit")
-async def update_budget(request: Request, budget_id: int, store: Store):
-    budget = get_budget_or_404(store, budget_id)
+async def update_budget(request: Request, budget_id: int, user: WebUser, db: Db):
+    user_id = user.id
+    budget = await get_budget_or_404(db, budget_id, user_id)
     form, errors, values = await parse_form(request, BudgetForm)
     if form is None:
-        return render_form(request, store, values, errors, budget, status_code=422)
-    budget.category_id, budget.month = form.category_id, parse_month(form.month)
-    budget.limit_amount = form.limit_amount
+        return await render_form(request, db, values, errors, budget, status_code=422)
+    try:
+        await budget_service.update_budget(db, budget_id, user_id, BudgetUpdate(**to_dates(form)))
+    except AppException as exc:
+        await db.rollback()
+        budget = await get_budget_or_404(db, budget_id, user_id)
+        return await render_form(request, db, values, {"category_id": exc.message}, budget,
+                                 status_code=422)
     flash(request, "Бюджет сохранён")
-    return redirect(request, f"/budgets?month={form.month}")
+    return redirect(request, "/budgets")
 
 
 @router.post("/{budget_id}/delete")
-async def delete_budget(request: Request, budget_id: int, store: Store):
-    budget = get_budget_or_404(store, budget_id)
-    del store.budgets[budget_id]
+async def delete_budget(request: Request, budget_id: int, user: WebUser, db: Db):
+    await get_budget_or_404(db, budget_id, user.id)
+    await budget_service.delete_budget(db, budget_id, user.id)
     flash(request, "Бюджет удалён", "warning")
-    return redirect(request, f"/budgets?month={month_param(budget.month)}")
-
-
-@router.post("/copy")
-async def copy_previous(request: Request, store: Store, month: str | None = None):
-    current = parse_month(month)
-    copied = finance.copy_budgets(store, current)
-    if copied:
-        flash(request, f"Скопировано бюджетов: {copied}")
-    else:
-        flash(request, "Нечего копировать: в прошлом месяце нет новых бюджетов", "info")
-    return redirect(request, f"/budgets?month={month_param(current)}")
+    return redirect(request, "/budgets")

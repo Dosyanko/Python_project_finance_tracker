@@ -27,16 +27,7 @@ from core.exceptions import (
 from core.templates import templates
 from core.web_auth import LoginRequired, get_web_user, login_url
 from views.http import redirect
-from web import (
-    accounts,
-    budgets,
-    categories,
-    dashboard,
-    reports,
-    transactions,
-    uikit,
-    wallets,
-)
+from web import analytics, budgets, categories, dashboard, transactions, uikit, wallets
 from web import auth as auth_pages
 
 API_PREFIX = "/api"
@@ -119,7 +110,7 @@ app.include_router(budgets_router, prefix=API_PREFIX)
 for page in (auth_pages, dashboard, uikit):
     app.include_router(page.router)
 
-for page in (wallets, accounts, categories, transactions, budgets, reports):
+for page in (wallets, categories, transactions, budgets, analytics):
     app.include_router(page.router, dependencies=[Depends(get_web_user)])
 
 
