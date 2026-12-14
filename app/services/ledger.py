@@ -100,6 +100,15 @@ async def categories(db: AsyncSession, category_type: str | None = None) -> list
     return list((await db.scalars(stmt)).all())
 
 
+async def category_usage(db: AsyncSession) -> dict[int, int]:
+    usage: dict[int, int] = {}
+    for model in (Transaction, Budget):
+        stmt = select(model.category_id, func.count()).group_by(model.category_id)
+        for category_id, count in (await db.execute(stmt)).all():
+            usage[category_id] = usage.get(category_id, 0) + count
+    return usage
+
+
 def _tx_conditions(user_id: int, search: TxSearch) -> list:
     conditions = [Wallet.user_id == user_id]
     if search.wallet_id is not None:
