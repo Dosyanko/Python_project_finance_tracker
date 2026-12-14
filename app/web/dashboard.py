@@ -6,6 +6,7 @@ from fastapi.responses import HTMLResponse
 from core.dates import month_end, month_shift
 from core.dependencies import Store
 from core.templates import templates
+from core.web_auth import OptionalUser
 from services import finance
 from views import charts
 from views.dashboard import KpiCard
@@ -16,7 +17,9 @@ router = APIRouter(include_in_schema=False)
 
 
 @router.get("/", response_class=HTMLResponse)
-async def dashboard(request: Request, store: Store):
+async def dashboard(request: Request, store: Store, user: OptionalUser):
+    if user is None:
+        return templates.TemplateResponse(request=request, name="home/index.html")
     today = date.today()
     month = today.replace(day=1)
     income, expenses = finance.period_totals(store, month, month_end(month))
