@@ -222,3 +222,23 @@
 .sidebar-user-link:hover {
   color: var(--sidebar-active-fg);
 }
+
+.home-hero {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--sidebar-bg);
+  color: var(--sidebar-active-fg);
+}
+
+.home-title {
+  font-weight: 700;
+  font-size: clamp(2.25rem, 6vw, 3.5rem);
+  margin-bottom: .5rem;
+}
+
+.home-lead {
+  color: var(--sidebar-fg);
+  margin-bottom: 2rem;
+}
